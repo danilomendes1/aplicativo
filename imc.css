@@ -1,0 +1,134 @@
+/* ===================== Calculadora de IMC ===================== */
+
+/* Cartão de acesso na tela inicial */
+.imc-home {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 14px; border-radius: 16px;
+  color: #fff; background: linear-gradient(120deg, #3d9be0, #2fb35a 45%, #e9b021 80%, #f08a3c);
+  background-size: 200% 200%; animation: gradShift 8s ease-in-out infinite;
+  box-shadow: 0 8px 20px rgba(47,179,90,.25); position: relative; overflow: hidden;
+}
+.imc-home small { opacity: .95; }
+.imc-home-ico { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.22); display: grid; place-items: center; flex: none; }
+.imc-home-ico svg.i { width: 26px; height: 26px; }
+.imc-home-ico svg.i path:nth-child(2) { transform-origin: 12px 14px; animation: needleWobble 2.6s ease-in-out infinite; }
+@media (hover: hover) { .imc-home:hover { transform: translateY(-3px); } }
+.imc-home { transition: transform .2s; }
+
+/* Medidor */
+.imc-gauge-card { text-align: center; padding: 18px 14px 16px; }
+.gauge { width: 100%; max-width: 280px; display: block; margin: 0 auto; overflow: visible; }
+.g-seg { fill: none; stroke-width: 18; stroke-linecap: round; }
+.needle { transform-origin: 100px 100px; transition: transform .7s cubic-bezier(.34, 1.56, .64, 1); }
+.needle path, .needle circle { fill: var(--ink); }
+.needle .hub { fill: var(--card); }
+.imc-val { font-size: 46px; font-weight: 800; line-height: 1; margin-top: 4px; font-variant-numeric: tabular-nums; transition: color .3s; }
+.imc-cat { display: inline-block; margin-top: 8px; padding: 5px 14px; border-radius: 20px; color: #fff; font-weight: 800; font-size: 14px; transition: background .3s; }
+
+/* Controles */
+.imc-row { display: flex; align-items: center; justify-content: space-between; }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper button { width: 36px; height: 36px; border-radius: 50%; background: var(--g100); color: var(--g800); display: grid; place-items: center; transition: transform .15s; }
+.stepper button:active { transform: scale(.88); }
+.stepper span { font-weight: 700; color: var(--ink2); }
+.stepper input {
+  width: 72px; text-align: center; font-size: 20px; font-weight: 800; color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 10px; padding: 4px; background: var(--card);
+  -moz-appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input:focus { outline: none; border-color: var(--g700); }
+
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 4px; margin-top: 14px; cursor: pointer;
+  background: linear-gradient(90deg, var(--g700) var(--pct, 50%), var(--g100) var(--pct, 50%)); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid var(--g700); box-shadow: 0 2px 8px rgba(0,0,0,.25); transition: transform .15s; }
+.range:active::-webkit-slider-thumb { transform: scale(1.2); }
+.range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--g700); }
+
+/* Informações e legenda */
+.imc-dica { margin: 12px 0 4px; line-height: 1.45; }
+.imc-legend { margin-top: 10px; display: grid; gap: 4px; }
+.lg { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; font-size: 14px; transition: background .3s, transform .3s; }
+.lg i { width: 12px; height: 12px; border-radius: 50%; }
+.lg small { color: var(--ink2); }
+.lg.on { background: var(--g100); font-weight: 800; transform: scale(1.02); }
+
+/* Histórico */
+.imc-chart { display: flex; align-items: flex-end; gap: 8px; height: 150px; padding-top: 8px; }
+.bar-w { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
+.bar-w small { font-weight: 800; font-size: 11px; }
+.bar-w span { font-size: 10px; color: var(--ink2); white-space: nowrap; }
+.bar { width: 100%; max-width: 34px; height: var(--h); border-radius: 8px 8px 4px 4px; }
+.enter .bar, .grow-in .bar { animation: barUp .7s cubic-bezier(.2,.8,.2,1) both; }
+.bar-w:nth-child(2) .bar { animation-delay: .05s; } .bar-w:nth-child(3) .bar { animation-delay: .1s; }
+.bar-w:nth-child(4) .bar { animation-delay: .15s; } .bar-w:nth-child(5) .bar { animation-delay: .2s; }
+.bar-w:nth-child(6) .bar { animation-delay: .25s; } .bar-w:nth-child(7) .bar { animation-delay: .3s; }
+.bar-w:nth-child(8) .bar { animation-delay: .35s; }
+
+@keyframes barUp { from { height: 0; } to { height: var(--h); } }
+@keyframes needleWobble { 0%, 100% { transform: rotate(-25deg); } 50% { transform: rotate(35deg); } }
+
+/* Modo escuro */
+:root[data-theme="dark"] .range::-webkit-slider-thumb { background: #e4eee7; }
+:root[data-theme="dark"] .imc-home { filter: saturate(.85) brightness(.9); }
+
+/* ===================== Gasto calórico diário ===================== */
+.kcal-hero { display: flex; align-items: center; gap: 16px; padding: 18px 16px; }
+.kcal-donut { position: relative; width: 150px; height: 150px; flex: none; }
+.kcal-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.kcal-donut circle { fill: none; stroke-width: 13; stroke-linecap: round; transition: stroke-dasharray 1s cubic-bezier(.2,.8,.2,1); }
+.kd-fundo { stroke: var(--g100); }
+.kd-ativ { stroke: #f59e0b; }
+.kd-basal { stroke: #1f8f41; }
+.kd-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.kd-centro b { font-size: 30px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.kd-centro small { font-size: 11px; color: var(--ink2); margin-top: 3px; }
+.kcal-leg { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.kcal-leg span { display: grid; grid-template-columns: 12px 1fr; column-gap: 8px; font-size: 13px; color: var(--ink2); line-height: 1.25; }
+.kcal-leg i { width: 12px; height: 12px; border-radius: 4px; margin-top: 2px; grid-row: span 2; }
+.kcal-leg b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+.kcal-leg .lb { background: #1f8f41; }
+.kcal-leg .la { background: #f59e0b; }
+
+/* Nível de atividade */
+.atv-lista { display: grid; gap: 8px; }
+.atv {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 11px 12px; border-radius: 14px;
+  background: var(--card); border: 2px solid transparent; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  transition: border-color .25s, background .25s;
+}
+.atv .grow { display: flex; flex-direction: column; gap: 1px; }
+.atv small { color: var(--ink2); font-size: 12.5px; }
+.atv.on { border-color: var(--g700); background: var(--g50); }
+.atv.on .l-ico { background: var(--grad); color: #fff; }
+
+/* Metas */
+.metas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.meta-c { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 12px 6px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); border-top: 4px solid; }
+.meta-c small { font-size: 11px; font-weight: 700; color: var(--ink2); line-height: 1.2; }
+.meta-c b { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.meta-c span { font-size: 10.5px; color: var(--ink2); line-height: 1.25; }
+.meta-c.perder { border-color: #3d9be0; } .meta-c.perder b { color: #2d7fc0; }
+.meta-c.manter { border-color: #2fb35a; } .meta-c.manter b { color: var(--g800); }
+.meta-c.ganhar { border-color: #f08a3c; } .meta-c.ganhar b { color: #d9702a; }
+#kcal-aviso { background: var(--yel-bg); color: var(--yel); }
+#kcal-aviso svg.i { color: var(--yel); }
+@media (max-width: 360px) { .kcal-hero { flex-direction: column; } }
+:root[data-theme="dark"] .meta-c.perder b { color: #7cc0f2; }
+:root[data-theme="dark"] .meta-c.ganhar b { color: #f6a868; }
+
+/* ---------- Lista de medições ---------- */
+.bar-w .bar-hora { margin-top: -3px; font-size: 9.5px; }
+.imc-lista { display: grid; gap: 8px; margin-top: 10px; }
+.imc-med { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
+.imc-med.novo { animation: rise .45s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 0 2px var(--g700), var(--shadow); }
+.imc-med .grow { display: flex; flex-direction: column; min-width: 0; }
+.imc-med small { color: var(--ink2); font-size: 12.5px; }
+.imc-med-val { flex: none; min-width: 50px; padding: 7px 0; border-radius: 12px; text-align: center; color: #fff; font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+.imc-dif { flex: none; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+.imc-dif.sobe { color: #b4540f; background: #fdeedd; }
+.imc-dif.desce { color: #1f7a3e; background: var(--g100); }
+.imc-del { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); }
+.imc-del:hover, .imc-del:active { background: var(--red-bg); color: var(--red); }
+.imc-del svg.i { width: 17px; height: 17px; }
+:root[data-theme="dark"] .imc-dif.sobe { color: #f6a868; background: #3a2512; }
+:root[data-theme="dark"] .imc-dif.desce { color: var(--g800); }

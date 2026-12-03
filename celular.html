@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de celular</title>
+<style>
+  :root { --bg: #e9efeb; --ink: #10281a; --ink2: #5b6b60; --card: #fff; --line: #d5e0d8; --verde: #0b5d2a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c1510; --ink: #e4eee7; --ink2: #9cb1a4; --card: #15221a; --line: #24362b; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+  .barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 12px 16px; }
+  .barra b { margin-right: 6px; }
+  button, select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+  button:hover, select:hover { border-color: var(--verde); }
+  .palco { flex: 1; width: 100%; min-height: 0; position: relative; margin-bottom: 8px; }
+  .aparelho { position: absolute; left: 50%; top: 50%; transform-origin: center; transform: translate(-50%, -50%); }
+  .moldura { position: relative; padding: 12px; border-radius: 54px; background: #121212; box-shadow: 0 0 0 2px #3a3a3a, 0 30px 70px rgba(0,0,0,.35); }
+  .moldura::before { content: ""; position: absolute; right: -4px; top: 150px; width: 4px; height: 70px; border-radius: 0 3px 3px 0; background: #2a2a2a; }
+  .moldura::after { content: ""; position: absolute; left: -4px; top: 120px; width: 4px; height: 44px; border-radius: 3px 0 0 3px; background: #2a2a2a; box-shadow: 0 60px 0 #2a2a2a; }
+  .tela { position: relative; overflow: hidden; border-radius: 42px; background: var(--verde); display: flex; flex-direction: column; }
+  .status { flex: none; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px 0 30px; color: #fff; font-weight: 700; font-size: 15px; background: var(--verde); position: relative; }
+  .ilha { position: absolute; left: 50%; top: 10px; width: 112px; height: 30px; margin-left: -56px; border-radius: 20px; background: #000; }
+  .android .status { height: 32px; font-size: 13px; padding: 0 18px; }
+  .android .ilha { width: 14px; height: 14px; margin-left: -7px; top: 9px; }
+  .android .moldura { border-radius: 36px; }
+  .android .tela { border-radius: 26px; }
+  .icones { display: flex; gap: 5px; align-items: center; }
+  .icones svg { width: 17px; height: 17px; fill: #fff; }
+  iframe { flex: 1; width: 100%; border: 0; background: #f3f7f4; display: block; }
+  .home-ind { flex: none; height: 22px; display: grid; place-items: center; background: transparent; position: absolute; bottom: 0; left: 0; right: 0; pointer-events: none; }
+  .home-ind i { width: 130px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.75); }
+  .android .home-ind { display: none; }
+  .aviso { position: absolute; inset: 44px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; background: #f3f7f4; color: #10281a; }
+  .aviso[hidden] { display: none; }
+  .aviso b { font-size: 18px; }
+  .aviso p { margin: 0; color: #5b6b60; }
+  .aviso code { background: #10281a; color: #7fd69a; padding: 8px 14px; border-radius: 8px; font-size: 15px; margin: 4px 0; }
+  .aviso button { margin-top: 10px; background: #0b5d2a; color: #fff; border: 0; font-weight: 700; }
+  .dica { color: var(--ink2); font-size: 12.5px; text-align: center; padding: 0 16px 10px; }
+  @media (max-width: 600px) { .barra, .dica { display: none; } .palco { padding: 0; } }
+</style>
+</head>
+<body>
+  <div class="barra">
+    <b>Simulador de celular</b>
+    <select id="modelo" aria-label="Modelo de celular">
+      <option value="393x852x1">iPhone 15 (393 × 852)</option>
+      <option value="430x932x1">iPhone 15 Pro Max (430 × 932)</option>
+      <option value="375x667x1">iPhone SE (375 × 667)</option>
+      <option value="360x780x0">Galaxy S23 (360 × 780)</option>
+      <option value="412x915x0">Pixel 8 (412 × 915)</option>
+      <option value="360x640x0">Android pequeno (360 × 640)</option>
+    </select>
+    <button id="recarregar" type="button">Recarregar</button>
+    <button id="inicio" type="button">Tela inicial</button>
+    <button id="limpar" type="button" title="Apaga os dados salvos e volta para os dados de exemplo">Zerar dados</button>
+  </div>
+  <div class="palco" id="palco">
+    <div class="aparelho" id="aparelho">
+      <div class="moldura">
+        <div class="tela" id="tela">
+          <div class="status"><span id="hora">9:41</span><span class="ilha"></span>
+            <span class="icones">
+              <svg viewBox="0 0 24 24"><path d="M2 20h3v-4H2zm5 0h3v-7H7zm5 0h3V9h-3zm5 0h3V4h-3z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M12 20 1 8.5a15.5 15.5 0 0 1 22 0z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M3 7h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm19 3h1v4h-1z"/></svg>
+            </span></div>
+          <iframe id="app" title="App da Policlínica"></iframe>
+          <div class="aviso" id="aviso" hidden>
+            <b>O servidor do app está desligado</b>
+            <p>Abra um terminal na pasta do aplicativo e rode:</p>
+            <code>npm start</code>
+            <p>Depois clique em “Tentar de novo”.</p>
+            <button type="button" onclick="location.reload()">Tentar de novo</button>
+          </div>
+          <div class="home-ind"><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dica">Use o mouse como se fosse o dedo. O app é o mesmo do celular: as mudanças aparecem ao clicar em Recarregar.</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const app = $('app'), tela = $('tela'), aparelho = $('aparelho'), modelo = $('modelo');
+  // O app precisa ser aberto pelo servidor (npm start). Se esta página foi aberta como arquivo
+  // (duplo clique, VS Code...), vai para o endereço certo; se o servidor estiver desligado, avisa.
+  const SERVIDOR = 'http://localhost:5173/';
+  if (location.protocol === 'file:') {
+    fetch(SERVIDOR + 'celular.html', { mode: 'no-cors', cache: 'no-store' })
+      .then(() => location.replace(SERVIDOR + 'celular.html'))
+      .catch(() => { $('aviso').hidden = false; });
+  } else {
+    app.src = './';
+  }
+  try { modelo.value = localStorage.getItem('sim-modelo') || modelo.value; } catch {}
+  function aplicar() {
+    const [w, h, ios] = modelo.value.split('x').map(Number);
+    tela.style.width = w + 'px'; tela.style.height = h + 'px';
+    aparelho.classList.toggle('android', !ios);
+    try { localStorage.setItem('sim-modelo', modelo.value); } catch {}
+    ajustar();
+  }
+  // diminui o aparelho para caber na janela
+  function ajustar() {
+    aparelho.style.transform = "translate(-50%, -50%)";
+    const p = $('palco').getBoundingClientRect(), a = aparelho.getBoundingClientRect();
+    const k = Math.min(1, (p.height - 16) / a.height, (p.width - 16) / a.width);
+    aparelho.style.transform = `translate(-50%, -50%) scale(${k})`;
+  }
+  function relogio() { const d = new Date(); $('hora').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
+  // no celular não existe barra de rolagem: esconde a do computador dentro do app
+  app.addEventListener('load', () => {
+    try {
+      const s = app.contentDocument.createElement('style');
+      s.textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}'
+        + `*,*::before,*::after{cursor:${CURSOR_DEDO}!important}html.sim-arrastando,html.sim-arrastando *{user-select:none!important;-webkit-user-select:none!important}`;
+      app.contentDocument.head.appendChild(s);
+      instalarDedo(app.contentWindow);
+    } catch {}
+  });
+
+  /* ---- Mouse como dedo: arrastar rola a tela (com embalo), desliza carrosséis e puxa janelas ---- */
+  const CURSOR_DEDO = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><circle cx="14" cy="14" r="11" fill="rgba(60,60,60,.28)" stroke="rgba(255,255,255,.9)" stroke-width="2"/></svg>')}") 14 14, pointer`;
+  function instalarDedo(win) {
+    const doc = win.document;
+    const NAO_ARRASTA = 'input, textarea, select, [contenteditable], .cart3d';
+    let ini = null, arrastou = false, eixo = null, alvoRolagem = null, ultimo = null, vel = { x: 0, y: 0 }, embalo = 0;
+
+    const rolavel = (el, e) => {
+      for (let n = el; n && n !== doc.documentElement; n = n.parentElement) {
+        if (n === doc.body) break;
+        const cs = win.getComputedStyle(n);
+        const ov = e === 'x' ? cs.overflowX : cs.overflowY;
+        const sobra = e === 'x' ? n.scrollWidth - n.clientWidth : n.scrollHeight - n.clientHeight;
+        if (/(auto|scroll)/.test(ov) && sobra > 1) return n;
+      }
+      return e === 'y' ? doc.scrollingElement : null;
+    };
+    // toque sintético, para os gestos do app (puxar janela para fechar, pausar carrossel...)
+    const toque = (tipo, x, y, alvo) => {
+      try {
+        const t = new win.Touch({ identifier: 1, target: alvo, clientX: x, clientY: y, pageX: x + win.scrollX, pageY: y + win.scrollY });
+        const fim = tipo === 'touchend';
+        alvo.dispatchEvent(new win.TouchEvent(tipo, { touches: fim ? [] : [t], targetTouches: fim ? [] : [t], changedTouches: [t], bubbles: true, cancelable: true }));
+      } catch { /* navegador sem suporte a toque sintético */ }
+    };
+
+    doc.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      win.cancelAnimationFrame(embalo);
+      if (e.target.closest(NAO_ARRASTA)) return;
+      ini = { x: e.clientX, y: e.clientY, alvo: e.target };
+      ultimo = { x: e.clientX, y: e.clientY, t: performance.now() };
+      arrastou = false; eixo = null; vel = { x: 0, y: 0 };
+      toque('touchstart', e.clientX, e.clientY, e.target);
+    }, true);
+
+    doc.addEventListener('mousemove', (e) => {
+      if (!ini) return;
+      if (!(e.buttons & 1)) return soltar(e);
+      const dx = e.clientX - ini.x, dy = e.clientY - ini.y;
+      if (!arrastou && Math.hypot(dx, dy) < 6) return;
+      if (!arrastou) {
+        arrastou = true; doc.documentElement.classList.add('sim-arrastando');
+        eixo = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        alvoRolagem = rolavel(ini.alvo, eixo) || rolavel(ini.alvo, eixo = 'y');
+        win.getSelection()?.removeAllRanges();
+        // o "encaixe" (scroll-snap) atrapalharia o arraste: desliga até soltar
+        if (alvoRolagem && alvoRolagem !== doc.scrollingElement && win.getComputedStyle(alvoRolagem).scrollSnapType !== 'none') { snapEl = alvoRolagem; snapEl.style.scrollSnapType = 'none'; snapEl.style.scrollBehavior = 'auto'; }
+      }
+      const agora = performance.now(), mx = e.clientX - ultimo.x, my = e.clientY - ultimo.y, dt = Math.max(1, agora - ultimo.t);
+      vel = { x: 0.8 * (mx / dt) + 0.2 * vel.x, y: 0.8 * (my / dt) + 0.2 * vel.y };
+      ultimo = { x: e.clientX, y: e.clientY, t: agora };
+      if (alvoRolagem) { if (eixo === 'x') alvoRolagem.scrollLeft -= mx; else alvoRolagem.scrollTop -= my; }
+      toque('touchmove', e.clientX, e.clientY, ini.alvo);
+      e.preventDefault();
+    }, true);
+
+    function soltar(e) {
+      if (!ini) return;
+      toque('touchend', e.clientX ?? ultimo.x, e.clientY ?? ultimo.y, ini.alvo);
+      doc.documentElement.classList.remove('sim-arrastando');
+      if (arrastou) {
+        // o clique que vem depois de arrastar não deve apertar botões
+        const bloquear = (c) => { c.stopPropagation(); c.preventDefault(); };
+        win.addEventListener('click', bloquear, true);
+        setTimeout(() => win.removeEventListener('click', bloquear, true), 0);
+        // embalo (inércia), como no celular — carrosséis com "snap" encaixam sozinhos
+        const el = alvoRolagem, ax = eixo;
+        let v = (ax === 'x' ? vel.x : vel.y) * 16;
+        if (snapEl && ax === 'x') {
+          // carrossel: encaixa no próximo item na direção do gesto
+          encaixar(snapEl, v); snapEl = null;
+        } else if (el && performance.now() - ultimo.t < 80 && Math.abs(v) > 1) {
+          const passo = () => {
+            if (ax === 'x') el.scrollLeft -= v; else el.scrollTop -= v;
+            v *= 0.95;
+            if (Math.abs(v) > 0.5) embalo = win.requestAnimationFrame(passo); else liberarSnap();
+          };
+          embalo = win.requestAnimationFrame(passo);
+        } else liberarSnap();
+      }
+      ini = null;
+    }
+    let snapEl = null;
+    function liberarSnap() { if (snapEl) { snapEl.style.scrollSnapType = ''; snapEl.style.scrollBehavior = ''; snapEl = null; } }
+    function encaixar(el, v) {
+      const itens = [...el.children].filter((c) => c.offsetWidth);
+      const base = el.getBoundingClientRect().left - el.scrollLeft + el.clientLeft;
+      const pos = itens.map((c) => c.getBoundingClientRect().left - base - (parseFloat(win.getComputedStyle(el).scrollPaddingLeft) || 0));
+      const atual = el.scrollLeft;
+      let i = pos.reduce((m, p, k) => (Math.abs(p - atual) < Math.abs(pos[m] - atual) ? k : m), 0);
+      if (v < -2 && pos[i] < atual) i++; else if (v > 2 && pos[i] > atual) i--;
+      i = Math.max(0, Math.min(itens.length - 1, i));
+      const destino = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, pos[i]));
+      el.scrollTo({ left: destino, behavior: 'smooth' });
+      setTimeout(() => { el.style.scrollSnapType = ''; el.style.scrollBehavior = ''; }, 450);
+    }
+    doc.addEventListener('mouseup', soltar, true);
+    doc.documentElement.addEventListener('mouseleave', soltar);
+    win.addEventListener('blur', () => soltar({}));
+    // rodinha do mouse interrompe o embalo
+    doc.addEventListener('wheel', () => win.cancelAnimationFrame(embalo), { passive: true, capture: true });
+  }
+  modelo.addEventListener('change', aplicar);
+  addEventListener('resize', ajustar);
+  $('recarregar').onclick = () => app.contentWindow.location.reload();
+  $('inicio').onclick = () => { app.contentWindow.location.hash = '#/inicio'; };
+  $('limpar').onclick = () => {
+    if (!confirm('Apagar os dados salvos no simulador e voltar aos dados de exemplo?')) return;
+    try { app.contentWindow.localStorage.removeItem('psfp-app-v1'); } catch {}
+    app.contentWindow.location.hash = '#/inicio'; app.contentWindow.location.reload();
+  };
+  relogio(); setInterval(relogio, 15000);
+  aplicar();
+</script>
+</body>
+</html>

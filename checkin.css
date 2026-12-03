@@ -1,0 +1,89 @@
+/* ===================== Check-in no dia: senha e sala ===================== */
+
+/* Chamada na tela inicial / lista */
+.ci-cta {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; margin-top: 12px; padding: 14px;
+  border-radius: 16px; color: #fff; background: linear-gradient(120deg, #0b5d2a, #1f8f41 55%, #2fb35a);
+  box-shadow: 0 10px 24px rgba(31,143,65,.35); position: relative; overflow: hidden;
+  animation: ciGlow 2.4s ease-in-out infinite;
+}
+.ci-cta .grow { display: flex; flex-direction: column; gap: 2px; }
+.ci-cta b { font-size: 16.5px; }
+.ci-cta small { font-size: 12.5px; opacity: .9; }
+.ci-cta::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.3), rgba(255,255,255,0)); animation: ccBrilho 4s ease-in-out 1s infinite; }
+.ci-cta-ico { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.2); position: relative; }
+.ci-cta-ico svg.i { width: 26px; height: 26px; animation: ciPulo 1.8s ease-in-out infinite; }
+.ci-cta-ico::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid rgba(255,255,255,.6); animation: ciOnda 1.8s ease-out infinite; }
+.ci-box .ci-cta-ico { background: var(--grad); color: #fff; }
+.ci-box .ci-cta-ico::before { border-color: var(--g700); }
+.ci-box { margin-bottom: 14px; padding: 14px; border-radius: 16px; background: var(--g50); border: 1.5px solid var(--g600); }
+.ci-box .btn.block { margin-top: 12px; }
+.card .ci-btn { margin-top: 12px; }
+.ci-btn svg.i, .ci-box .btn svg.i { width: 19px; height: 19px; }
+
+/* Senha resumida */
+.ci-mini {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; border-radius: 16px;
+  background: var(--card); border: 1.5px dashed var(--g600); box-shadow: var(--shadow); animation: rise .45s cubic-bezier(.2,.8,.2,1);
+}
+.ci-mini .grow { display: flex; flex-direction: column; min-width: 0; }
+.ci-mini .grow small { color: var(--ink2); font-size: 12.5px; }
+.ci-mini-senha { display: flex; flex-direction: column; align-items: center; padding: 5px 10px; border-radius: 12px; background: var(--grad); color: #fff; line-height: 1.05; }
+.ci-mini-senha small { font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: .85; }
+.ci-mini-senha b { font-size: 21px; font-weight: 800; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+
+/* Senha completa (ticket) */
+.ci-ticket { margin-bottom: 14px; border-radius: 20px; overflow: hidden; background: var(--card); box-shadow: 0 14px 34px rgba(10,74,34,.2); animation: ciImprime .7s cubic-bezier(.2,.8,.2,1) both; }
+.ci-top { position: relative; overflow: hidden; text-align: center; padding: 18px 16px 20px; color: #fff; background: var(--grad); }
+.ci-top > .hdr-fx { position: absolute; inset: 0; opacity: .55; pointer-events: none; }
+.ci-top > *:not(.hdr-fx) { position: relative; display: block; }
+.ci-top small { font-size: 11px; font-weight: 800; letter-spacing: 2px; opacity: .9; }
+.ci-senha { font-size: 64px; font-weight: 800; line-height: 1.05; letter-spacing: 4px; font-variant-numeric: tabular-nums; text-shadow: 0 4px 14px rgba(0,0,0,.2); animation: pop .6s cubic-bezier(.34,1.56,.64,1) .25s both; }
+.ci-top span { font-size: 13px; opacity: .92; }
+.ci-corte { position: relative; height: 0; border-top: 2px dashed var(--line); margin: 0 14px; }
+.ci-corte::before, .ci-corte::after { content: ""; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); }
+.ci-corte::before { left: -25px; } .ci-corte::after { right: -25px; }
+.ci-body { padding: 16px; }
+.ci-sala { display: flex; align-items: center; gap: 12px; }
+.ci-sala .grow { display: flex; flex-direction: column; }
+.ci-sala small { font-size: 12.5px; color: var(--ink2); }
+.ci-sala b { font-size: 21px; font-weight: 800; color: var(--g800); line-height: 1.2; }
+.ci-sala-ico { width: 50px; height: 50px; flex: none; border-radius: 15px; display: grid; place-items: center; background: var(--g100); color: var(--g800); }
+.ci-sala-ico svg.i { width: 28px; height: 28px; }
+
+.ci-fila { display: flex; gap: 6px; margin: 16px 0 10px; }
+.ci-fila span { flex: 1; height: 8px; border-radius: 4px; background: var(--g100); transition: background .4s; }
+.ci-fila span.foi { background: var(--g600); }
+.ci-fila span.eu { background: #f59e0b; animation: ciPisca 1.4s ease-in-out infinite; }
+.ci-status { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.ci-status i { width: 10px; height: 10px; flex: none; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 0 rgba(245,158,11,.6); animation: ciPing 1.6s ease-out infinite; }
+.ci-status.vez { color: var(--g800); }
+.ci-status.vez i { background: var(--g700); box-shadow: 0 0 0 0 rgba(31,143,65,.6); }
+.ci-info { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink2); }
+.ci-info span { display: inline-flex; align-items: center; gap: 4px; }
+.ci-info svg.i { width: 14px; height: 14px; }
+
+/* Folha de confirmação */
+.ci-sheet-top { text-align: center; margin-bottom: 8px; }
+.ci-sheet-top h2 { margin: 10px 0 4px; }
+.ci-sheet-top p { margin: 0 0 6px; }
+.ci-pin { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--grad); box-shadow: 0 8px 20px rgba(31,143,65,.35); position: relative; }
+.ci-pin svg.i { width: 34px; height: 34px; animation: ciPulo 1.8s ease-in-out infinite; }
+.ci-pin::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--g700); animation: ciOnda 1.8s ease-out infinite; }
+.check.ci-pref { margin-top: 8px; padding: 12px; border-radius: 14px; background: var(--g50); color: var(--ink); align-items: flex-start; }
+.check.ci-pref .grow { display: flex; flex-direction: column; gap: 2px; font-weight: 700; }
+.check.ci-pref small { font-weight: 500; font-size: 12px; color: var(--ink2); line-height: 1.3; }
+.ci-aviso { margin-top: 10px; }
+.sheet .btn.block[data-act="checkin-ok"] { margin-top: 14px; }
+.ci-senha-ok { display: inline-block; margin: 4px 0 6px; font-size: 44px; letter-spacing: 3px; color: var(--g800); animation: pop .6s cubic-bezier(.34,1.56,.64,1) .5s both; }
+
+@keyframes ciImprime { from { opacity: 0; transform: translateY(-14px) scaleY(.85); transform-origin: top; } }
+@keyframes ciPulo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes ciOnda { from { transform: scale(1); opacity: .8; } to { transform: scale(1.45); opacity: 0; } }
+@keyframes ciPing { 0% { box-shadow: 0 0 0 0 rgba(245,158,11,.55); } 100% { box-shadow: 0 0 0 9px rgba(245,158,11,0); } }
+@keyframes ciPisca { 50% { opacity: .45; } }
+@keyframes ciGlow { 50% { box-shadow: 0 10px 30px rgba(31,143,65,.55); } }
+
+:root[data-theme="dark"] .ci-ticket { box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+:root[data-theme="dark"] .ci-cta { background: linear-gradient(120deg, #06301a, #0c5a29 55%, #18823c); }

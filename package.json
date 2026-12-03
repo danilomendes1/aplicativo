@@ -1,0 +1,13 @@
+{
+  "name": "policlinica-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App do paciente da Policlínica São Francisco de Paula, com a assistente Lia",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "celular": "cd celular && npx expo start"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  }
+}

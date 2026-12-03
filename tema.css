@@ -1,0 +1,118 @@
+/* =====================================================================
+   v3 — cabeçalho animado (mais visível) + modo escuro
+   ===================================================================== */
+
+/* ---------- Cabeçalho: gradiente em movimento ---------- */
+.hdr, .hdr-home {
+  background: linear-gradient(120deg, #08401d, #0f6b30, #23a24c, #0f6b30, #08401d);
+  background-size: 300% 300%;
+  animation: gradShift 10s ease-in-out infinite;
+  animation-delay: var(--t0, 0s);
+}
+.hdr::before, .hdr::after, .hdr-home::before, .hdr-home::after { background: rgba(255,255,255,.11); }
+
+.hdr > .hdr-fx, .hdr-home > .hdr-fx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+
+/* Linha de batimento cardíaco percorrendo o cabeçalho */
+.ecg { position: absolute; left: 0; width: 100%; height: 54px; top: 50%; transform: translateY(-50%); }
+.hdr-home .ecg { top: auto; bottom: 34px; transform: none; height: 64px; }
+.ecg path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ecg-base { stroke: rgba(255,255,255,.16); stroke-width: 2; }
+.ecg-pulse {
+  stroke: #fff; stroke-width: 3; stroke-dasharray: 22 78;
+  filter: drop-shadow(0 0 4px rgba(255,255,255,.9)) drop-shadow(0 0 10px rgba(160,255,190,.7));
+  animation: ecgRun 3.2s linear infinite; animation-delay: var(--t0, 0s);
+}
+
+/* Botão de tema no cabeçalho */
+.theme-btn svg.i { animation: spinIn .6s cubic-bezier(.2,.8,.2,1) !important; }
+
+/* Seletor de aparência com ícones */
+.seg-ico button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 14px; padding: 9px 4px; }
+.seg-ico svg.i { width: 17px; height: 17px; }
+
+/* Transição circular entre temas */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@keyframes gradShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes ecgRun { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes spinIn { from { transform: rotate(-120deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* =====================================================================
+   MODO ESCURO
+   ===================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c1510;
+  --card: #15221a;
+  --ink: #e4eee7;
+  --ink2: #9cb1a4;
+  --line: #24362b;
+  --g800: #7fd69a;   /* verde claro para textos/ícones */
+  --g700: #4cbf6f;
+  --g600: #3aa95c;
+  --g100: #1b3125;   /* fundos verdes suaves */
+  --g50: #132419;
+  --red: #ff6f62;
+  --red-bg: #3b1c1a;
+  --yel: #f2c94c;
+  --yel-bg: #3a3112;
+  --shadow: 0 2px 12px rgba(0,0,0,.4);
+  --grad: linear-gradient(135deg, #06301a 0%, #0c5a29 55%, #18823c 100%);
+}
+:root[data-theme="dark"] body { background: #050a07; }
+:root[data-theme="dark"] .hdr,
+:root[data-theme="dark"] .hdr-home { background-image: linear-gradient(120deg, #041f10, #0a4a22, #157a37, #0a4a22, #041f10); }
+
+/* superfícies que eram brancas */
+:root[data-theme="dark"] .field,
+:root[data-theme="dark"] .cal,
+:root[data-theme="dark"] .acc,
+:root[data-theme="dark"] .sheet,
+:root[data-theme="dark"] .nav,
+:root[data-theme="dark"] .total-card,
+:root[data-theme="dark"] .next-card { background: var(--card); }
+:root[data-theme="dark"] .field { border-color: var(--line); }
+:root[data-theme="dark"] .chip { background: var(--card); border-color: var(--line); }
+:root[data-theme="dark"] .next-card { border-color: rgba(127,214,154,.14); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+:root[data-theme="dark"] .nav { border-top-color: var(--line); box-shadow: 0 -6px 20px rgba(0,0,0,.4); }
+:root[data-theme="dark"] .nav a { color: #8ea398; }
+:root[data-theme="dark"] .nav a.on { color: var(--g800); }
+:root[data-theme="dark"] .sheet .grab { background: #34483c; }
+:root[data-theme="dark"] .step span { background: var(--card); border-color: #2c4234; color: #7d9386; }
+:root[data-theme="dark"] .steps-bar { background: #2c4234; }
+:root[data-theme="dark"] .ring { background: conic-gradient(var(--g700) calc(var(--p) * 1%), #2a3d31 0); }
+:root[data-theme="dark"] .ring .ico-badge,
+:root[data-theme="dark"] .card.green .ico-badge { background: var(--card); }
+:root[data-theme="dark"] .cal-grid button:disabled { color: #3e5246; }
+:root[data-theme="dark"] .box { border-color: #4d6456; }
+:root[data-theme="dark"] .dots button { background: #34483c; }
+:root[data-theme="dark"] .dots button.on { background: var(--g700); }
+:root[data-theme="dark"] .switch { background: #34483c; }
+:root[data-theme="dark"] .switch.on { background: var(--g700); }
+:root[data-theme="dark"] .tag.gray { background: #26332b; color: #9cb1a4; }
+:root[data-theme="dark"] .sk { background: linear-gradient(90deg, #1b2a21 25%, #24372b 50%, #1b2a21 75%); background-size: 200% 100%; }
+:root[data-theme="dark"] .alert-bar { background: linear-gradient(90deg, #3a1c1a, #33221a); color: #ffb3aa; border-color: #5a2a26; }
+:root[data-theme="dark"] .overlay { background: rgba(0,0,0,.6); }
+:root[data-theme="dark"] .toast { background: rgba(36,54,43,.96); }
+:root[data-theme="dark"] .code { background: var(--g50); }
+
+/* botões: fundo escuro com texto claro */
+:root[data-theme="dark"] .btn { background: var(--grad); color: #fff; }
+:root[data-theme="dark"] .btn.light { background: var(--g100); color: var(--g800); }
+:root[data-theme="dark"] .btn.ghost { background: transparent; color: var(--g800); }
+:root[data-theme="dark"] .btn.outline-red { background: transparent; color: var(--red); border-color: var(--red); }
+:root[data-theme="dark"] .btn.white { background: #fff; color: #0b5d2a; }
+:root[data-theme="dark"] .chip.on { background: var(--grad); border-color: transparent; color: #fff; }
+:root[data-theme="dark"] .seg button.on,
+:root[data-theme="dark"] .slot.on,
+:root[data-theme="dark"] .cal-grid button.on { color: #fff; }
+:root[data-theme="dark"] .logo-mini { color: #0f6b30; }
+:root[data-theme="dark"] .check-anim path { stroke: var(--g800); }
+:root[data-theme="dark"] .step.done span { color: #fff; }
+
+/* cartões coloridos ficam um pouco mais sóbrios */
+:root[data-theme="dark"] .tip,
+:root[data-theme="dark"] .t-ico { filter: saturate(.9) brightness(.92); }
+:root[data-theme="dark"] .tile { background: var(--card); }
+:root[data-theme="dark"] .tile svg.i { color: #fff; }

@@ -1,7 +1,7 @@
 // "Casca" Expo do app da Policlínica: abre o app web (servido pelo `npm start` da pasta de cima)
 // dentro de uma WebView, para testar no Expo Go do celular ou num emulador.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
@@ -38,6 +38,19 @@ function Tela() {
     return () => sub.remove();
   }, [podeVoltar]);
 
+  // voltou para o app depois de mais de 1 minuto fora: mostra o vídeo de abertura de novo
+  useEffect(() => {
+    let saiuEm = 0;
+    const sub = AppState.addEventListener('change', (estado) => {
+      if (estado === 'background') saiuEm = Date.now();
+      else if (estado === 'active' && saiuEm && Date.now() - saiuEm > 60000) {
+        web.current?.injectJavaScript('window.mostrarAbertura && window.mostrarAbertura(true); true;');
+      }
+      if (estado === 'active') saiuEm = 0;
+    });
+    return () => sub.remove();
+  }, []);
+
   // links de fora do app (WhatsApp, telefone, outros sites) abrem no aplicativo certo do celular
   const filtrarLinks = useCallback((req) => {
     if (req.url.startsWith(url) || /^(about|data|blob):/.test(req.url)) return true;
@@ -71,13 +84,19 @@ function Tela() {
           originWhitelist={['*']}
           javaScriptEnabled
           domStorageEnabled
+          mediaPlaybackRequiresUserAction={false}
+          allowsInlineMediaPlayback
           cacheEnabled={false}
           setSupportMultipleWindows={false}
           allowsBackForwardNavigationGestures
           pullToRefreshEnabled
           onShouldStartLoadWithRequest={filtrarLinks}
           onNavigationStateChange={(s) => setPodeVoltar(s.canGoBack)}
-          onLoadEnd={() => setCarregando(false)}
+          onLoadEnd={() => {
+            setCarregando(false);
+            // a página aparece agora: o vídeo de abertura recomeça do início
+            web.current?.injectJavaScript('window.reiniciarAbertura && window.reiniciarAbertura(); true;');
+          }}
           onError={(e) => setErro(e.nativeEvent.description || 'Erro de conexão')}
           onHttpError={(e) => setErro(`O servidor respondeu ${e.nativeEvent.statusCode}`)}
           onRenderProcessGone={() => web.current?.reload()}

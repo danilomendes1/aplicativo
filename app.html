@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Policlínica São Francisco de Paula</title>
+  <meta name="description" content="Agendamentos, preparo de exames, resultados e pagamentos da Policlínica São Francisco de Paula.">
+  <meta name="theme-color" content="#0b5d2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Policlínica">
+  <script>
+    // sem ninguém conectado neste aparelho → volta para a tela de entrada (login / cadastro)
+    try { if (!JSON.parse(localStorage.getItem('psfp-sessao-v1'))) location.replace('./'); } catch (e) { location.replace('./'); }
+  </script>
+  <script>
+    // aplica o tema antes de desenhar a página (evita "piscar" claro → escuro)
+    try {
+      var t = (JSON.parse(localStorage.getItem('psfp-app-v1')) || {}).tema || 'auto';
+      if (t === 'escuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="animacoes.css">
+  <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="imc.css">
+  <link rel="stylesheet" href="agendar.css">
+  <link rel="stylesheet" href="lia.css">
+  <link rel="stylesheet" href="dependentes.css">
+  <link rel="stylesheet" href="checkin.css">
+  <link rel="stylesheet" href="checkup.css">
+  <link rel="stylesheet" href="inicio.css">
+</head>
+<body>
+  <div id="splash" class="splash-video" aria-hidden="true">
+    <video id="splashVideo" src="abertura.mp4" muted playsinline preload="auto"></video>
+  </div>
+  <div id="app"></div>
+  <script src="app.js"></script>
+  <script>
+    // Liga a tela de entrada (index.html) ao app: S, save e render vêm do app.js.
+    (function () {
+      var SESSAO_KEY = 'psfp-sessao-v1';
+      var sessao = null;
+      try { sessao = JSON.parse(localStorage.getItem(SESSAO_KEY)); } catch (e) { /* ignore */ }
+      // acabou de entrar ou de se cadastrar: copia os dados da conta para o perfil do app
+      if (sessao && sessao.aplicar && typeof S !== 'undefined') {
+        var partes = sessao.nome.trim().split(/\s+/);
+        S.user.nome = partes[0];
+        S.user.sobrenome = partes.slice(1).join(' ');
+        S.user.cpf = sessao.cpf;
+        S.user.nasc = sessao.nasc;
+        S.user.tel = sessao.tel;
+        S.user.email = sessao.email;
+        save(); render();
+        sessao.aplicar = false;
+        try { localStorage.setItem(SESSAO_KEY, JSON.stringify(sessao)); } catch (e) { /* ignore */ }
+      }
+      // "Sair e limpar dados" (Perfil) desconecta e volta para a tela de entrada
+      document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('[data-act="reset-ok"]')) {
+          try { localStorage.removeItem(SESSAO_KEY); } catch (err) { /* ignore */ }
+          try { sessionStorage.setItem('psfp-pula-abertura', '1'); } catch (err) { /* ignore */ }
+          setTimeout(function () { location.replace('./'); }, 300);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "policlinica-servidor-ia",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor que analisa exames com o Claude sem expor a chave da API",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.15.0"
+  }
+}

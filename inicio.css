@@ -1,0 +1,220 @@
+/* =====================================================================
+   Tela inicial v4 — esquema de cores do modelo (verde-menta, cartões claros)
+   Cores do modo claro ficam em :root:not([data-theme="dark"]); o modo escuro continua o de antes.
+   Carregado por último no app.html.
+   ===================================================================== */
+
+/* ---------- Cabeçalho ---------- */
+.ini-hdr { padding: calc(18px + var(--safe-t)) 20px 74px; }
+.ini-top { align-items: center; gap: 8px; }
+.ini-ola { font-size: 15px; font-weight: 700; opacity: .95; }
+.ini-mao { display: inline-block; transform-origin: 70% 80%; animation: aceno 2.4s ease-in-out 1s 2; }
+.ini-tit { font-size: 34px; font-weight: 900; letter-spacing: -.5px; margin: 6px 0 2px; line-height: 1.05; }
+.ini-sub { margin: 0; font-size: 14px; font-weight: 600; opacity: .9; line-height: 1.35; max-width: 62%; }
+.ini-coracao {
+  position: absolute; z-index: 1 !important; right: 16px; bottom: 30px; width: 112px; height: 94px;
+  padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  animation: batida 1.6s ease-in-out infinite;
+}
+.ini-coracao svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; overflow: visible; }
+.ini-coracao:active { transform: scale(.92); }
+.ini-cor-forma { fill: rgba(255,255,255,.12); stroke: rgba(255,255,255,.75); stroke-width: 3; transition: fill .4s, stroke .4s; }
+
+/* coração tocado: fica vermelho e mostra os batimentos */
+.ini-coracao.vivo { animation: batidaForte .85s ease-in-out infinite; }
+.ini-coracao.vivo .ini-cor-forma { fill: #e8303f; stroke: #fff; filter: drop-shadow(0 6px 14px rgba(160, 0, 20, .45)); }
+.ini-coracao.vivo .ini-cor-ecg { animation-duration: .85s; animation-timing-function: linear; }
+.cor-onda, .cor-mini, .cor-tum { position: absolute; pointer-events: none; opacity: 0; }
+.cor-onda { left: 50%; top: 46%; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 3px solid #ff6b77; }
+.ini-coracao.vivo .cor-onda { animation: corOnda .85s ease-out infinite; }
+.ini-coracao.vivo .cor-onda.o2 { animation-delay: .25s; }
+.cor-mini { top: 4px; left: 18px; color: #ff8a94; z-index: 2; display: grid; }
+.cor-mini svg.i { width: 18px; height: 18px; fill: #ff6b77; stroke: #fff; stroke-width: 1.5; }
+.cor-mini svg.i path + path { display: none; }
+.cor-mini.m2 { left: auto; right: 14px; }
+.cor-mini.m2 svg.i { width: 13px; height: 13px; }
+.ini-coracao.vivo .cor-mini { animation: corSobe 1.7s ease-out infinite; }
+.ini-coracao.vivo .cor-mini.m2 { animation-delay: .85s; }
+.cor-tum { left: -26px; top: 0; transform: rotate(-10deg); z-index: 2; white-space: nowrap; font-size: 11px; font-weight: 900; letter-spacing: .4px;
+  color: #c41e2e; background: #fff; padding: 2px 9px; border-radius: 20px; box-shadow: 0 3px 8px rgba(0,0,0,.18); }
+.ini-coracao.vivo .cor-tum { animation: corTum .85s ease-in-out infinite; opacity: 1; }
+.ini-cor-ecg {
+  fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 130; stroke-dashoffset: 130; animation: ecgDesenha 2.4s ease-in-out infinite;
+}
+.ini-hdr .ecg { opacity: .35; }   /* a linha de batimento antiga fica bem discreta */
+.ini-hdr .avatar { background: #fff; color: var(--g800); box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+
+/* ---------- Conteúdo ---------- */
+main.home.ini { margin-top: -50px; }
+
+/* busca */
+.busca { position: relative; z-index: 4; }
+.busca-f { height: 52px; border-radius: 16px; border: 0; box-shadow: 0 10px 26px rgba(10,74,34,.14); padding: 0 16px; }
+.busca-f input { font-size: 15.5px; }
+.busca-f input::-webkit-search-cancel-button { filter: grayscale(1); }
+.busca-res:not(:empty) {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: var(--card); border-radius: 16px;
+  box-shadow: 0 16px 36px rgba(10,74,34,.2); padding: 6px; animation: up .15s ease-out;
+}
+.busca-it { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; }
+.busca-it:active, .busca-it:hover { background: var(--g50); }
+.busca-it > svg.i:first-child { color: var(--g700); width: 22px; height: 22px; }
+.busca-it b { display: block; font-size: 15px; }
+.busca-it small { display: block; color: var(--ink2); font-size: 12.5px; }
+.busca-it > svg.i:last-child { color: var(--ink2); width: 16px; height: 16px; }
+
+/* cartão "Seu IMC" — verde-escuro, como no modelo */
+.imc-card {
+  display: block; margin-top: 14px; padding: 16px 16px 14px; border-radius: 20px; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(140deg, #0d3f20 0%, #145a2d 55%, #1d7a3d 100%);
+  box-shadow: 0 14px 30px rgba(10,60,28,.32); transition: transform .2s;
+}
+.imc-card::after { /* folha decorativa */
+  content: ""; position: absolute; right: -18px; top: 34px; width: 92px; height: 92px; border-radius: 0 70% 0 70%;
+  background: linear-gradient(135deg, rgba(120,220,150,.28), rgba(120,220,150,.06)); transform: rotate(-12deg); pointer-events: none;
+}
+.imc-card:active { transform: scale(.985); }
+.imc-top { display: flex; align-items: center; justify-content: space-between; }
+.imc-tit { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 16px; }
+.imc-tit svg.i { width: 20px; height: 20px; }
+.imc-link {
+  display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 800;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18); padding: 5px 8px 5px 11px; border-radius: 20px;
+}
+.imc-link svg.i { width: 14px; height: 14px; }
+.imc-meio { display: flex; align-items: center; gap: 14px; margin: 8px 0 12px; position: relative; z-index: 1; }
+.imc-meio > .grow, .imc-meio > .imc-txt { flex: 1; min-width: 0; }
+.imc-card .imc-val { flex: none; white-space: nowrap; margin: 0; }
+.imc-val { font-size: 50px; font-weight: 900; letter-spacing: -1.5px; line-height: 1; font-variant-numeric: tabular-nums; }
+.imc-faixa {
+  display: inline-block; font-size: 13px; font-weight: 800; padding: 4px 11px; border-radius: 20px; margin-bottom: 5px;
+  background: color-mix(in srgb, var(--fx) 80%, #fff); color: #1b2a1f;
+}
+.imc-txt { display: block; font-size: 13px; line-height: 1.35; opacity: .9; }
+.imc-card.vazio .imc-val { opacity: .55; }
+.imc-regua { position: relative; z-index: 1; }
+.imc-barra {
+  position: relative; height: 10px; border-radius: 6px;
+  background: linear-gradient(90deg, #c9d3cc 0 14%, #39b860 14% 40%, #f0c23b 40% 60%, #f08a3c 60% 80%, #e5533d 80%);
+}
+.imc-barra i {
+  position: absolute; top: 50%; width: 20px; height: 20px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: #fff; border: 4px solid #f0c23b; box-shadow: 0 2px 8px rgba(0,0,0,.35); animation: imcEntra .9s var(--ease) both;
+}
+.imc-marcas { position: relative; height: 18px; margin-top: 6px; font-size: 11.5px; font-weight: 700; opacity: .8; }
+.imc-marcas span { position: absolute; transform: translateX(-50%); }
+
+/* próximo atendimento com bloco de data */
+.ini-prox { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px; border-radius: 18px; }
+.dia-blk {
+  width: 58px; flex: none; border-radius: 14px; padding: 6px 0; text-align: center; color: #fff; line-height: 1.05;
+  background: linear-gradient(160deg, #145a2d, #1f8f41); box-shadow: 0 6px 14px rgba(15,107,48,.3);
+}
+.dia-blk small { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; opacity: .9; }
+.dia-blk b { display: block; font-size: 26px; font-weight: 900; margin: 1px 0; }
+.ini-prox .grow { display: flex; flex-direction: column; gap: 2px; }
+.prox-lbl { font-size: 12.5px; font-weight: 700; color: var(--g700); }
+.prox-nome { font-size: 19px; font-weight: 900; line-height: 1.15; }
+.prox-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink2); flex-wrap: wrap; }
+.prox-meta svg.i { width: 14px; height: 14px; }
+.prox-pill { flex: none; font-size: 13px; font-weight: 800; padding: 7px 12px; border-radius: 20px; background: var(--yel-bg); color: var(--yel); }
+.prox-pill.ok { background: var(--g100); color: var(--g800); }
+
+/* ---------- Botões quadrados (mantidos, com melhorias) ---------- */
+.ini .tiles { gap: 12px; }
+.ini .tile {
+  aspect-ratio: 1 / .86; justify-content: center; border-radius: 20px; padding: 14px 10px; gap: 9px; font-size: 15px;
+  border: 1px solid rgba(31,143,65,.10);
+}
+.ini .tile::before { /* brilho suave no canto */
+  content: ""; position: absolute; width: 120px; height: 120px; right: -50px; top: -60px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,170,90,.13), transparent 70%); pointer-events: none;
+}
+.ini .t-ico { width: 56px; height: 56px; border-radius: 18px; }
+.tile-sub { display: block; font-size: 12px; font-weight: 700; color: var(--ink2); margin-top: -3px; }
+.tile-sub.alerta { color: var(--red); }
+.c5 { background: linear-gradient(135deg, #1d6b3a, #49b26b); box-shadow: 0 6px 14px rgba(29,107,58,.3); }
+.c6 { background: linear-gradient(135deg, #8a6a12, #e0b43a); box-shadow: 0 6px 14px rgba(138,106,18,.3); }
+.ini .tile:active { transform: scale(.96); }
+.tile .dot-badge.pulse { position: absolute; }
+
+/* ---------- Animações ---------- */
+@keyframes aceno { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-8deg); } }
+@keyframes batida { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.07); } 24% { transform: scale(.98); } 36% { transform: scale(1.04); } }
+@keyframes ecgDesenha { 0% { stroke-dashoffset: 130; } 55%, 75% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -130; } }
+@keyframes batidaForte { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.16); } 28% { transform: scale(.97); } 42% { transform: scale(1.09); } 60% { transform: scale(1); } }
+@keyframes corOnda { 0% { opacity: .85; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes corSobe { 0% { opacity: 0; transform: translateY(14px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) scale(1.15); } }
+@keyframes corTum { 0%, 100% { transform: rotate(-10deg) scale(1); } 14% { transform: rotate(-10deg) scale(1.15); } 42% { transform: rotate(-10deg) scale(1.06); } }
+@keyframes imcEntra { from { left: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ini-mao, .ini-coracao, .ini-cor-ecg, .imc-barra i, .cor-onda, .cor-mini { animation: none !important; }
+  .ini-cor-ecg { stroke-dashoffset: 0; }
+}
+
+/* =====================================================================
+   MODO CLARO — esquema de cores do modelo
+   ===================================================================== */
+:root:not([data-theme="dark"]) {
+  --bg: #e4f4e9;
+  --line: #d3e8da;
+}
+/* fundo verde-menta com manchas suaves (todas as telas) */
+:root:not([data-theme="dark"]) #app {
+  background:
+    radial-gradient(circle at 110% 30%, rgba(120,214,150,.45), transparent 38%),
+    radial-gradient(circle at -10% 65%, rgba(140,220,165,.40), transparent 35%),
+    radial-gradient(circle at 90% 95%, rgba(110,205,140,.35), transparent 35%),
+    linear-gradient(180deg, #e9f7ee 0%, #d6f0df 55%, #c7ead3 100%);
+  background-attachment: local;
+}
+:root:not([data-theme="dark"]) main { background: transparent; }
+/* cabeçalho verde mais vivo, como no modelo */
+:root:not([data-theme="dark"]) .hdr,
+:root:not([data-theme="dark"]) .hdr-home {
+  background-image: linear-gradient(120deg, #137a35, #22a04c, #3dbb67, #22a04c, #137a35);
+}
+:root:not([data-theme="dark"]) .ini-hdr { border-radius: 0 0 30px 30px; }
+
+/* cartões brancos levemente translúcidos */
+:root:not([data-theme="dark"]) .card:not(.hero-card):not(.green),
+:root:not([data-theme="dark"]) .tile,
+:root:not([data-theme="dark"]) .list-btn,
+:root:not([data-theme="dark"]) .acc,
+:root:not([data-theme="dark"]) .cal {
+  background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.9); box-shadow: 0 8px 24px rgba(10,74,34,.10);
+}
+:root:not([data-theme="dark"]) .busca-f { background: #fff; }
+
+/* barra de abas flutuante e arredondada */
+:root:not([data-theme="dark"]) .nav {
+  width: calc(100% - 20px); max-width: 420px; bottom: calc(10px + var(--safe-b)); padding: 6px 4px;
+  border: 1px solid rgba(255,255,255,.9); border-radius: 24px; background: rgba(255,255,255,.94);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 12px 30px rgba(10,74,34,.18);
+}
+@media (min-width: 600px) { :root:not([data-theme="dark"]) .nav { bottom: 34px; border-radius: 24px; } }
+:root:not([data-theme="dark"]) .nav-ind::before { background: #dff3e5; }
+:root:not([data-theme="dark"]) main { padding-bottom: calc(110px + var(--safe-b)); }
+
+/* modo escuro: só ajustes das peças novas */
+:root[data-theme="dark"] .busca-f { background: var(--card); box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+:root[data-theme="dark"] .imc-card { background: linear-gradient(140deg, #0a2e18, #0f4523 60%, #145a2d); }
+:root[data-theme="dark"] .ini .tile { border-color: rgba(127,214,154,.1); }
+
+/* cartão "Seu IMC" compacto (fica depois do Acesso rápido) */
+.imc-card.mini { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 12px 14px; border-radius: 18px; box-shadow: 0 8px 20px rgba(10,60,28,.22); }
+.imc-card.mini::after { top: -30px; right: -30px; width: 70px; height: 70px; }
+.imc-ico { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: rgba(255,255,255,.14); }
+.imc-ico svg.i { width: 22px; height: 22px; }
+.imc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; position: relative; z-index: 1; }
+.imc-info b { font-size: 15px; font-weight: 800; }
+.imc-info small { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.imc-info small i { flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+.imc-card.mini .imc-barra { height: 6px; margin-top: 7px; }
+.imc-card.mini .imc-barra i { width: 13px; height: 13px; border-width: 3px; }
+.imc-card.mini .imc-val { flex: none; font-size: 28px; letter-spacing: -.5px; position: relative; z-index: 1; }
+.imc-card.mini > svg.i { flex: none; width: 18px; height: 18px; opacity: .7; position: relative; z-index: 1; }
+.imc-card.mini .imc-link { flex: none; position: relative; z-index: 1; }
+.imc-card.mini.vazio .imc-barra { opacity: .45; }

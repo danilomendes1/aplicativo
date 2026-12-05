@@ -87,3 +87,17 @@
 
 :root[data-theme="dark"] .ci-ticket { box-shadow: 0 14px 34px rgba(0,0,0,.5); }
 :root[data-theme="dark"] .ci-cta { background: linear-gradient(120deg, #06301a, #0c5a29 55%, #18823c); }
+
+/* Aviso "Check-in pelo aplicativo" (ao agendar e nos detalhes) */
+.ci-aviso { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0 12px; padding: 12px 14px; border-radius: 16px; text-align: left;
+  background: var(--g50); border: 1.5px solid color-mix(in srgb, var(--g700) 35%, transparent); }
+.ci-aviso .grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ci-aviso > .grow > b { font-size: 15px; color: var(--g800); }
+.ci-aviso small { font-size: 13px; line-height: 1.4; color: var(--ink2); }
+.ci-aviso small b { color: var(--ink); }
+.ci-aviso-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: var(--grad); }
+.ci-aviso-ico svg.i { width: 22px; height: 22px; }
+.success + .ci-aviso { margin-top: 4px; }
+.ci-chip { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 9px 3px 7px; border-radius: 20px;
+  font-size: 12px; font-weight: 800; color: var(--g800); background: var(--g100); }
+.ci-chip svg.i { width: 14px; height: 14px; }

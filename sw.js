@@ -1,6 +1,6 @@
 // Service worker: permite abrir o app sem internet.
-const CACHE = 'psfp-v17';
-const FILES = ['./', 'index.html', 'styles.css', 'animacoes.css', 'tema.css', 'imc.css', 'agendar.css', 'lia.css', 'dependentes.css', 'checkin.css', 'checkup.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'psfp-v32';
+const FILES = ['./', 'index.html', 'app.html', 'entrar.css', 'entrar.js', 'personagem.png', 'app-login.html', 'styles.css', 'animacoes.css', 'tema.css', 'imc.css', 'agendar.css', 'lia.css', 'dependentes.css', 'checkin.css', 'checkup.css', 'inicio.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

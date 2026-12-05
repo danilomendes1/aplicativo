@@ -47,3 +47,13 @@ A pasta `celular/` tem um projeto Expo que abre este app dentro de uma "casca" d
 Se aparecer "Não consegui abrir o app": confira se o `npm start` está rodando e, no Windows, permita o **Node.js** no Firewall para **redes privadas**.
 Se o Expo não conectar (rede da empresa, Wi-Fi com isolamento), use `npx expo start --tunnel` dentro de `celular/` e coloque em `celular/app.json` → `extra.appUrl` um endereço que o celular alcance.
 Emulador no computador: instale o Android Studio, crie um aparelho virtual e aperte **a** no terminal do Expo.
+
+## APK (Android)
+O arquivo `apk/PoliclinicaSFP.apk` é a casca Android pronta para instalar.
+Ela abre o app pelo endereço de `celular/app.json` → `extra.appUrl`. Com esse campo vazio, ela procura o computador
+em `http://10.0.2.2:5173/`, que só funciona no **emulador** do Android Studio com o `npm start` rodando.
+Para instalar num celular de verdade, publique o app (pasta raiz) num endereço HTTPS, coloque esse endereço em
+`extra.appUrl` e gere o APK de novo: `cd celular/android` e `gradlew assembleRelease`
+(o resultado fica em `celular/android/app/build/outputs/apk/release/app-release.apk`).
+
+Antes de publicar para pacientes, mude `DEMO_MODE` para `false` em `entrar.js` (esconde a conta de teste).

@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Policlínica São Francisco de Paula</title>
+  <meta name="description" content="Agendamentos, preparo de exames, resultados e pagamentos da Policlínica São Francisco de Paula.">
+  <meta name="theme-color" content="#0b5a35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Policlínica">
+  <script>
+    // aplica o tema antes de desenhar a página (evita "piscar" claro → escuro)
+    try {
+      var t = (JSON.parse(localStorage.getItem('psfp-app-v1')) || {}).tema || 'auto';
+      if (t === 'escuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- funcionalidades do app (mesmos arquivos do index.html) -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="animacoes.css">
+  <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="imc.css">
+  <link rel="stylesheet" href="agendar.css">
+  <link rel="stylesheet" href="lia.css">
+  <link rel="stylesheet" href="dependentes.css">
+  <link rel="stylesheet" href="checkin.css">
+  <link rel="stylesheet" href="checkup.css">
+
+  <style>
+  /* =====================================================================
+     1) Identidade visual da tela de login aplicada ao app inteiro
+     ===================================================================== */
+  :root {
+    --g900: #073b24; --g800: #0b5a35; --g700: #0f7a45; --g600: #16a34a;
+    --g100: #e3f7ea; --g50: #f3fbf6;
+    --ink: #0c2a1b; --ink2: #53705f; --line: #d3e8da; --bg: #f3fbf6;
+    --grad: linear-gradient(135deg, #16a34a 0%, #0b5a35 55%, #073b24 100%);
+  }
+  body, button, input, select, textarea { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  :root:not([data-theme="dark"]) .hdr,
+  :root:not([data-theme="dark"]) .hdr-home {
+    background-image: linear-gradient(120deg, #073b24, #0b5a35, #16a34a, #0b5a35, #073b24);
+  }
+  :root:not([data-theme="dark"]) .btn:not(.light):not(.ghost):not(.outline-red) {
+    background: linear-gradient(135deg, var(--g600), var(--g700));
+  }
+  body.lg-on { overflow: hidden; }
+
+  /* =====================================================================
+     2) Tela de login (tudo dentro de #login para não misturar com o app)
+     ===================================================================== */
+  #login {
+    --g900:#073b24;--g800:#0b5a35;--g700:#0f7a45;--g600:#16a34a;--g400:#4ade80;--g200:#bbf0cf;--g100:#e3f7ea;--g50:#f3fbf6;
+    --ink:#0c2a1b;--muted:#53705f;--err:#c2410c;--line:#d3e8da;--card:#fff;--dis:#b9dcc6;--ph:#8fa99a;--txt-g:#0b5a35;
+    position: fixed; inset: 0; z-index: 200; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: var(--g50); color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: opacity .45s, transform .45s;
+  }
+  :root[data-theme="dark"] #login {
+    --g100:#12301f;--g200:#1f5236;--g50:#08170f;--ink:#e6f4ec;--muted:#93b4a1;--err:#fb923c;
+    --line:#22402f;--card:#0d2016;--dis:#1f4630;--ph:#5f8070;--txt-g:#7be0a6;color-scheme:dark;
+  }
+  #login.lg-sai { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  #login[hidden] { display: none; }
+  #login *, #login *::before, #login *::after { box-sizing: border-box; margin: 0; }
+  #login button, #login input, #login select { font: inherit; color: inherit; }
+  #login :focus-visible { outline: 3px solid var(--g400); outline-offset: 2px; }
+
+  #login .top { display:flex; align-items:center; justify-content:space-between; padding:14px clamp(16px,4vw,40px); background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  #login .brand { display:flex; align-items:center; gap:10px; }
+  #login .brand svg { width:38px; height:38px; flex:none; }
+  #login .brand b { display:block; font-size:15px; font-weight:800; letter-spacing:-.01em; }
+  #login .brand small { color:var(--txt-g); font-size:12px; font-weight:600; }
+
+  #login .wrap { display:grid; grid-template-columns:1fr 1fr; min-height:calc(100% - 67px); }
+  #login .stage { position:relative; overflow:hidden; background:radial-gradient(120% 90% at 20% 0%,#16a34a,#0b5a35 55%,#073b24); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:40px 24px; }
+  #login .crosses { position:absolute; inset:0; pointer-events:none; }
+  #login .crosses i { position:absolute; width:var(--s); height:var(--s); opacity:.12; background:linear-gradient(#fff,#fff) center/34% 100% no-repeat,linear-gradient(#fff,#fff) center/100% 34% no-repeat; left:var(--x); top:110%; animation:lgRise var(--d) linear var(--dl) infinite; }
+  @keyframes lgRise { to { transform:translateY(-130vh) rotate(90deg); } }
+  #login .stage h2 { font-size:clamp(22px,2.6vw,32px); font-weight:800; letter-spacing:-.02em; text-align:center; line-height:1.15; position:relative; }
+  #login .stage p.lead { color:#d6f5e2; font-size:14px; text-align:center; max-width:34ch; position:relative; margin-top:-14px; }
+  #login .feats { position:relative; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:420px; }
+  #login .feats span { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); border-radius:99px; padding:6px 12px; font-size:12.5px; font-weight:600; }
+
+  /* carteirinha */
+  .lg-card { position:relative; width:min(380px,100%); aspect-ratio:1.586; border-radius:22px; background:linear-gradient(135deg,#fff 0%,#e3f7ea 60%,#bbf0cf 100%); color:#0c2a1b; padding:20px 22px; box-shadow:0 30px 60px -20px rgba(0,30,15,.6),0 0 0 1px rgba(255,255,255,.4) inset; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; font-family:'Plus Jakarta Sans',system-ui,sans-serif; }
+  .lg-card::after { content:""; position:absolute; inset:0; background:radial-gradient(circle at 30% 0%,rgba(255,255,255,.7),transparent 45%); pointer-events:none; }
+  .lg-card .row { display:flex; justify-content:space-between; align-items:center; }
+  .lg-card .logo { display:flex; align-items:center; gap:8px; font-weight:800; font-size:12px; color:#0b5a35; line-height:1.1; }
+  .lg-card .logo svg { width:28px; height:28px; }
+  .lg-card .chip-o { width:38px; height:28px; border-radius:7px; background:linear-gradient(135deg,#f3d98b,#c9a53f); position:relative; }
+  .lg-card .chip-o::before { content:""; position:absolute; inset:6px 9px; border:1.5px solid rgba(90,60,0,.35); border-radius:3px; }
+  .lg-card .ecg-l { width:100%; height:30px; display:block; }
+  .lg-card .ecg-l path { fill:none; stroke:#16a34a; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:260; stroke-dashoffset:260; animation:lgBeat 2.6s ease-in-out infinite; }
+  @keyframes lgBeat { 0%{stroke-dashoffset:260} 60%,100%{stroke-dashoffset:0} }
+  .lg-card .lbl { font-size:10px; color:#53705f; font-weight:600; }
+  .lg-card .nm { font-size:clamp(15px,2.4vw,19px); font-weight:800; text-transform:uppercase; letter-spacing:.01em; min-height:1.3em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lg-card .nm.empty, .lg-card .val.empty { color:#9bb8a7; }
+  .lg-card .meta { display:flex; gap:22px; align-items:flex-end; }
+  .lg-card .val { font-weight:700; font-size:14px; font-variant-numeric:tabular-nums; }
+  .lg-card .eye { margin-left:auto; border:0; background:#e3f7ea; border-radius:99px; width:30px; height:30px; display:grid; place-items:center; cursor:pointer; transition:.2s; }
+  .lg-card .eye:hover { background:#bbf0cf; }
+  .lg-card .eye svg { width:16px; height:16px; stroke:#0b5a35; fill:none; stroke-width:2; }
+  .lg-card .seal { position:absolute; right:16px; top:52px; width:54px; height:54px; border-radius:50%; background:#16a34a; display:grid; place-items:center; transform:scale(0) rotate(-40deg); transition:transform .5s cubic-bezier(.3,1.6,.5,1); }
+  .lg-card .seal svg { width:28px; height:28px; stroke:#fff; fill:none; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+  .lg-card.ok .seal { transform:scale(1) rotate(0); }
+
+  .lg-dialog { width:min(440px,calc(100% - 32px)); max-width:none; max-height:calc(100% - 32px); margin:auto; padding:24px; border:0; border-radius:26px; background:#e3f7ea; color:#0c2a1b; box-shadow:0 24px 70px rgba(0,30,15,.35); overflow:auto; font-family:'Plus Jakarta Sans',system-ui,sans-serif; }
+  :root[data-theme="dark"] .lg-dialog { background:#12301f; color:#e6f4ec; }
+  .lg-dialog::backdrop { background:rgba(3,30,18,.72); }
+  .lg-dialog h2 { text-align:center; font-size:22px; font-weight:800; letter-spacing:-.02em; margin:0; }
+  .lg-dialog p { text-align:center; opacity:.75; font-size:14px; margin:6px 0 18px; }
+  .lg-dialog .lg-card { width:100%; margin:0 auto; }
+
+  #login .panel { display:flex; align-items:center; justify-content:center; padding:clamp(20px,4vw,48px); }
+  #login .lg-box { width:min(460px,100%); }
+  #login .lg-box header { text-align:center; margin-bottom:22px; }
+  #login .badge { width:68px; height:68px; border-radius:20px; background:var(--g100); display:grid; place-items:center; margin:0 auto 14px; }
+  #login .badge svg { width:38px; height:38px; }
+  #login .lg-box h1 { font-size:clamp(24px,3.4vw,30px); font-weight:800; letter-spacing:-.02em; }
+  #login .lg-box header p { color:var(--muted); font-size:14px; margin-top:6px; }
+
+  #login .prog { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  #login .lg-bar { flex:1; height:10px; border-radius:99px; background:var(--g100); overflow:hidden; }
+  #login .lg-bar i { display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--g600),var(--g400)); transition:width .5s cubic-bezier(.3,1.2,.5,1); }
+  #login .prog span { font-size:13px; font-weight:700; color:var(--txt-g); min-width:92px; text-align:right; }
+
+  #login form { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:6px 20px; box-shadow:0 14px 40px -24px rgba(11,90,53,.5); }
+  #login .lg-field { padding:16px 0; border-bottom:1px solid var(--line); background:none; border-radius:0; }
+  #login .lg-field:last-of-type { border-bottom:0; }
+  #login .lg-field > label, #login .lg-field .t { display:flex; align-items:center; gap:8px; font-weight:700; font-size:14px; margin-bottom:10px; color:var(--ink); }
+  #login .lg-field > label svg, #login .lg-field .t svg { width:18px; height:18px; stroke:var(--g700); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  :root[data-theme="dark"] #login .lg-field > label svg, :root[data-theme="dark"] #login .lg-field .t svg { stroke:var(--g400); }
+  #login .status { margin-left:auto; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; transition:.25s; transform:scale(.4); opacity:0; }
+  #login .status svg { width:13px !important; height:13px !important; stroke:#fff !important; stroke-width:3.5 !important; }
+  #login .lg-field.ok .status { background:var(--g600); transform:scale(1); opacity:1; }
+  #login input[type=text], #login select { width:100%; height:48px; border:1.5px solid var(--line); border-radius:14px; padding:0 14px; background:var(--g50); transition:border-color .2s,box-shadow .2s,background .2s; appearance:none; -webkit-appearance:none; font-size:16px; }
+  #login input::placeholder { color:var(--ph); }
+  #login input:focus, #login select:focus { outline:0; border-color:var(--g600); background:var(--card); box-shadow:0 0 0 4px rgba(22,163,74,.18); }
+  #login .lg-field.ok input, #login .lg-field.ok select { border-color:var(--g400); }
+  #login .lg-field.bad input, #login .lg-field.bad select { border-color:var(--err); animation:lgShake .35s; }
+  @keyframes lgShake { 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  #login .dates { display:grid; grid-template-columns:.8fr 1.2fr 1fr; gap:10px; }
+  #login .dates label { font-size:12px; color:var(--muted); font-weight:600; margin:0 0 4px; display:block; }
+  #login select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2316a34a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:30px; }
+  #login .hint { font-size:12.5px; color:var(--muted); margin-top:8px; min-height:1.2em; }
+  #login .lg-field.bad .hint { color:var(--err); font-weight:600; }
+
+  .lg-go { width:100%; height:54px; border:0; border-radius:16px; background:linear-gradient(135deg,#16a34a,#0f7a45); color:#fff; font-weight:800; font-size:16px; cursor:pointer; margin:18px 0 0; box-shadow:0 12px 24px -10px rgba(15,122,69,.8); transition:transform .15s,box-shadow .2s; display:flex; align-items:center; justify-content:center; gap:10px; font-family:'Plus Jakarta Sans',system-ui,sans-serif; }
+  .lg-go:hover:not(:disabled) { transform:translateY(-2px); }
+  .lg-go:active:not(:disabled) { transform:scale(.98); }
+  #login .lg-go:disabled { background:var(--dis); color:var(--muted); box-shadow:none; cursor:not-allowed; }
+  #login .spin { width:18px; height:18px; border:3px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:lgSp .7s linear infinite; display:none; }
+  #login .lg-go.load .spin { display:block; }
+  @keyframes lgSp { to { transform:rotate(360deg); } }
+  #login .back { display:block; width:100%; margin-top:12px; height:46px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); font-weight:700; color:var(--txt-g); cursor:pointer; transition:.2s; }
+  #login .back:hover { background:var(--g100); }
+  #login .safe { display:flex; align-items:center; justify-content:center; gap:8px; font-size:12.5px; color:var(--muted); margin-top:16px; }
+  #login .safe svg { width:16px; height:16px; stroke:var(--g600); fill:none; stroke-width:2; flex:none; }
+  #login .help { text-align:center; font-size:13px; color:var(--muted); margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  #login .lg-steps { display:flex; gap:6px; margin:8px 0 6px; }
+  #login .lg-steps i { flex:1; height:5px; border-radius:9px; background:var(--g200); transition:background .3s; }
+  #login .lg-steps i.on { background:var(--g600); }
+  #login .slab { display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:14px; }
+  #login .slab b { color:var(--g600); }
+
+  .lg-confetti { position:fixed; top:-20px; width:14px; height:14px; z-index:300; pointer-events:none; animation:lgFall var(--t) ease-in forwards; background:linear-gradient(currentColor,currentColor) center/34% 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 34% no-repeat; }
+  @keyframes lgFall { to { transform:translate(var(--dx),105vh) rotate(var(--r)); } }
+
+  @media (max-width:860px), (orientation:portrait) {
+    #login .wrap { grid-template-columns:1fr; }
+    #login .stage { padding:24px 16px 28px; gap:14px; }
+    #login .stage .lead { margin-top:-8px; }
+    #login .panel { padding:24px 16px 36px; }
+    #login .lg-box { width:min(480px,100%); }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #login *, .lg-card * { animation:none !important; transition:none !important; }
+    .lg-card .ecg-l path { stroke-dashoffset:0; }
+  }
+  </style>
+</head>
+<body class="lg-on">
+
+<!-- ======================= TELA DE LOGIN (primeira tela) ======================= -->
+<section id="login" aria-label="Entrar no app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#16a34a"/><path d="M20 33C9 25 7 18 10 14c3-4 8-3 10 1 2-4 7-5 10-1 3 4 1 11-10 19z" fill="#fff"/><path d="M20 15v9M15.5 19.5h9" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/></svg>
+      <span><b>Policlínica São Francisco de Paula</b><small>Cuidando de você desde 1974</small></span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <aside class="stage">
+      <div class="crosses" id="lgCrosses" aria-hidden="true"></div>
+      <h2>Bem-vindo ao app<br>da Policlínica</h2>
+      <p class="lead">Confirme seus dados para acessar seus agendamentos, resultados e sua carteirinha.</p>
+      <div class="feats" aria-hidden="true">
+        <span>Agendar consultas</span><span>Resultados</span><span>Check-in</span><span>Cartão Consulta</span><span>Lia, assistente virtual</span>
+      </div>
+    </aside>
+
+    <main class="panel">
+      <div class="lg-box">
+        <header>
+          <div class="lg-steps" aria-hidden="true"><i class="on"></i><i></i></div>
+          <div class="slab"><span>Etapa 1 de 2</span><b>Identificação</b></div>
+          <div class="badge">
+            <svg viewBox="0 0 40 40" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="32" height="24" rx="5"/><circle cx="14" cy="18" r="3.5"/><path d="M8.5 27c1-4 9-4 11 0M23 16h8M23 22h6"/></svg>
+          </div>
+          <h1>Confirme sua identidade</h1>
+          <p>Informe seus dados para entrar no app.</p>
+        </header>
+
+        <div class="prog" aria-live="polite">
+          <div class="lg-bar"><i id="lgBar"></i></div>
+          <span id="lgBarTxt">Faltam 3 passos</span>
+        </div>
+
+        <form id="lgForm" novalidate autocomplete="off">
+          <div class="lg-field" id="fNome">
+            <label for="lgNome">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>
+              Nome completo do paciente
+              <span class="status"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </label>
+            <input type="text" id="lgNome" placeholder="Digite seu nome completo" autocomplete="name" maxlength="80">
+            <div class="hint" id="hNome"></div>
+          </div>
+
+          <div class="lg-field" id="fNasc">
+            <div class="t">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+              Data de nascimento
+              <span class="status"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </div>
+            <div class="dates">
+              <div><label for="lgDia">Dia</label><select id="lgDia"><option value="">DD</option></select></div>
+              <div><label for="lgMes">Mês</label><select id="lgMes"><option value="">Mês</option></select></div>
+              <div><label for="lgAno">Ano</label><select id="lgAno"><option value="">AAAA</option></select></div>
+            </div>
+            <div class="hint" id="hNasc"></div>
+          </div>
+
+          <div class="lg-field" id="fCpf">
+            <label for="lgCpf">
+              <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 11h18"/></svg>
+              CPF
+              <span class="status"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </label>
+            <input type="text" id="lgCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+            <div class="hint" id="hCpf">Informe os 11 números do seu CPF.</div>
+          </div>
+        </form>
+
+        <button class="lg-go" id="lgGo" type="button" disabled>
+          <span class="spin" aria-hidden="true"></span><span id="lgGoTxt">Entrar no app</span>
+        </button>
+        <button class="back" id="lgLimpar" type="button">Limpar campos</button>
+        <p class="safe">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>
+          Seus dados ficam salvos apenas neste aparelho.
+        </p>
+        <p class="help">Precisa de ajuda? Procure nossa recepção.</p>
+      </div>
+    </main>
+  </div>
+</section>
+
+<dialog class="lg-dialog" id="lgDialog" aria-labelledby="lgDialogTitle">
+  <h2 id="lgDialogTitle">Cadastro confirmado!</h2>
+  <p>Confira seus dados na carteirinha antes de continuar.</p>
+  <div class="lg-card" id="lgCard" aria-live="polite">
+    <div class="row">
+      <div class="logo">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#16a34a"/><path d="M20 33C9 25 7 18 10 14c3-4 8-3 10 1 2-4 7-5 10-1 3 4 1 11-10 19z" fill="#fff"/><path d="M20 15v9M15.5 19.5h9" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/></svg>
+        <span>Policlínica<br>São Francisco de Paula</span>
+      </div>
+      <div class="chip-o" aria-hidden="true"></div>
+    </div>
+    <svg class="ecg-l" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16h80l10-12 12 24 10-18 8 6h180"/></svg>
+    <div>
+      <div class="lbl">Paciente</div>
+      <div class="nm empty" id="cNome">Seu nome aparece aqui</div>
+    </div>
+    <div class="meta">
+      <div><div class="lbl">Nascimento</div><div class="val empty" id="cNasc">--/--/----</div></div>
+      <div><div class="lbl">CPF</div><div class="val empty" id="cCpf">---.---.---</div></div>
+      <button class="eye" id="lgEye" type="button" aria-label="Mostrar ou ocultar CPF na carteirinha" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <div class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  </div>
+  <button class="lg-go" id="lgEntrar" type="button" autofocus>Continuar para o app</button>
+</dialog>
+
+<!-- ======================= APP (carregado depois do login) ======================= -->
+<div id="app"></div>
+
+<script>
+(function () {
+  var LOGIN_KEY = 'psfp-login-v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var login = $('login');
+  var nome = $('lgNome'), dia = $('lgDia'), mes = $('lgMes'), ano = $('lgAno'), cpf = $('lgCpf');
+  var go = $('lgGo'), card = $('lgCard'), eye = $('lgEye');
+  var meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var show = false, touched = { nome: false, nasc: false, cpf: false }, ok = { nome: false, nasc: false, cpf: false };
+  var pad2 = function (n) { return String(n).padStart(2, '0'); };
+
+  /* ---------- carregamento do app (app.js) ---------- */
+  var appCarregado = false;
+  function carregarApp(dados) {
+    if (appCarregado) { aplicarUsuario(dados); return; }
+    appCarregado = true;
+    var s = document.createElement('script');
+    s.src = 'app.js';
+    s.onload = function () { aplicarUsuario(dados); };
+    document.body.appendChild(s);
+  }
+  // copia os dados do login para o perfil do app (S.user) — S, save e render vêm do app.js
+  function aplicarUsuario(d) {
+    if (!d || typeof S === 'undefined') return;
+    var partes = d.nome.trim().split(/\s+/);
+    S.user.nome = partes[0];
+    S.user.sobrenome = partes.slice(1).join(' ');
+    S.user.cpf = d.cpf;
+    S.user.nasc = d.nasc;
+    save();
+    render();
+  }
+
+  function sairDoLogin(dados) {
+    try { localStorage.setItem(LOGIN_KEY, JSON.stringify(dados)); } catch (e) { /* sem armazenamento */ }
+    carregarApp(dados);
+    login.classList.add('lg-sai');
+    document.body.classList.remove('lg-on');
+    setTimeout(function () { login.hidden = true; }, 460);
+  }
+  function mostrarLogin() {
+    try { localStorage.removeItem(LOGIN_KEY); } catch (e) { /* ignore */ }
+    login.hidden = false;
+    login.classList.remove('lg-sai');
+    document.body.classList.add('lg-on');
+    limpar();
+    login.scrollTop = 0;
+  }
+
+  // "Sair e limpar dados deste aparelho" (Perfil) também volta para a tela de login
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-act="reset-ok"]')) setTimeout(mostrarLogin, 0);
+  });
+
+  /* ---------- formulário ---------- */
+  meses.forEach(function (m, i) { mes.add(new Option(m, i + 1)); });
+  for (var a = new Date().getFullYear(); a >= 1900; a--) ano.add(new Option(a, a));
+  function fillDays() {
+    var cur = dia.value, m = +mes.value || 1, yy = +ano.value || 2000, n = new Date(yy, m, 0).getDate();
+    dia.length = 1;
+    for (var d = 1; d <= n; d++) dia.add(new Option(pad2(d), d));
+    if (cur && +cur <= n) dia.value = cur;
+  }
+  fillDays();
+
+  function setField(id, hid, valid, msg, isTouched) {
+    var f = $(id); f.classList.toggle('ok', valid);
+    f.classList.toggle('bad', !valid && isTouched && !!msg);
+    if (msg !== undefined && (isTouched || valid)) $(hid).textContent = msg;
+  }
+  function vNome() {
+    var p = nome.value.trim().split(/\s+/).filter(Boolean), re = /^[A-Za-zÀ-ÿ'’.\-]{2,}$/;
+    ok.nome = p.length >= 2 && p.every(function (w) { return re.test(w); });
+    setField('fNome', 'hNome', ok.nome, ok.nome ? 'Prazer em te conhecer!' : 'Digite nome e sobrenome.', touched.nome);
+    var t = nome.value.trim();
+    $('cNome').textContent = t || 'Seu nome aparece aqui';
+    $('cNome').classList.toggle('empty', !t);
+  }
+  function vNasc() {
+    var d = +dia.value, m = +mes.value, a = +ano.value, valid = false, msg = '';
+    if (d && m && a) {
+      var dt = new Date(a, m - 1, d);
+      valid = dt <= new Date() && dt.getDate() === d;
+      msg = valid ? '' : 'Essa data ainda não chegou.';
+    } else if (touched.nasc) { msg = 'Escolha dia, mês e ano.'; }
+    ok.nasc = valid;
+    setField('fNasc', 'hNasc', valid, msg, touched.nasc);
+    $('cNasc').textContent = (d ? pad2(d) : '--') + '/' + (m ? pad2(m) : '--') + '/' + (a || '----');
+    $('cNasc').classList.toggle('empty', !(d || m || a));
+  }
+  function cpfOk(s) {
+    if (s.length !== 11 || /^(\d)\1+$/.test(s)) return false;
+    for (var t = 9; t < 11; t++) {
+      var sum = 0; for (var i = 0; i < t; i++) sum += s[i] * (t + 1 - i);
+      if (((sum * 10) % 11) % 10 !== +s[t]) return false;
+    }
+    return true;
+  }
+  function fmt(d) { return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); }
+  function vCpf() {
+    var d = cpf.value.replace(/\D/g, '').slice(0, 11);
+    cpf.value = fmt(d);
+    ok.cpf = cpfOk(d);
+    var msg = d.length < 11 ? 'Informe os 11 números do seu CPF.' : (ok.cpf ? 'CPF válido.' : 'Esse CPF não parece correto. Confira os números.');
+    setField('fCpf', 'hCpf', ok.cpf, msg, touched.cpf && d.length === 11);
+    if (d.length < 11) $('fCpf').classList.remove('bad');
+    $('hCpf').textContent = msg;
+    paintCpf(d);
+  }
+  function paintCpf(d) {
+    var el = $('cCpf');
+    if (!d) { el.textContent = '---.---.---'; el.classList.add('empty'); return; }
+    el.classList.remove('empty');
+    var f = fmt(d);
+    el.textContent = show ? f : f.replace(/\d/g, function (c, i) { return (i < 3 || i >= f.length - 2) ? c : '•'; });
+  }
+  function progress() {
+    var n = (ok.nome ? 1 : 0) + (ok.nasc ? 1 : 0) + (ok.cpf ? 1 : 0);
+    $('lgBar').style.width = (n / 3 * 100) + '%';
+    $('lgBarTxt').textContent = n === 3 ? 'Tudo pronto!' : (n === 2 ? 'Falta 1 passo' : 'Faltam ' + (3 - n) + ' passos');
+    go.disabled = n < 3;
+    card.classList.toggle('ok', n === 3);
+  }
+  function all() { vNome(); vNasc(); vCpf(); progress(); }
+  function limpar() {
+    nome.value = ''; dia.value = ''; mes.value = ''; ano.value = ''; cpf.value = '';
+    touched = { nome: false, nasc: false, cpf: false };
+    fillDays(); all();
+    ['fNome', 'fNasc', 'fCpf'].forEach(function (id) { $(id).classList.remove('ok', 'bad'); });
+    ['hNome', 'hNasc'].forEach(function (id) { $(id).textContent = ''; });
+  }
+
+  nome.addEventListener('input', function () { touched.nome = true; all(); });
+  nome.addEventListener('blur', function () { touched.nome = true; all(); });
+  [dia, mes, ano].forEach(function (s) { s.addEventListener('change', function () {
+    if (s !== dia) fillDays(); touched.nasc = true; all();
+  }); });
+  cpf.addEventListener('input', function () { touched.cpf = true; all(); });
+  eye.addEventListener('click', function () {
+    show = !show; eye.setAttribute('aria-pressed', show);
+    paintCpf(cpf.value.replace(/\D/g, ''));
+  });
+  $('lgForm').addEventListener('submit', function (e) { e.preventDefault(); if (!go.disabled) go.click(); });
+  $('lgLimpar').addEventListener('click', function () { limpar(); nome.focus(); });
+
+  // cruzes subindo no painel verde
+  var cr = $('lgCrosses');
+  for (var i = 0; i < 14; i++) {
+    var c = document.createElement('i');
+    c.style.cssText = '--s:' + (14 + Math.random() * 34) + 'px;--x:' + (Math.random() * 96) + '%;--d:' + (14 + Math.random() * 16) + 's;--dl:-' + (Math.random() * 20) + 's';
+    cr.appendChild(c);
+  }
+
+  function confetti() {
+    var cols = ['#16a34a', '#4ade80', '#bbf0cf', '#0f7a45', '#ffffff'];
+    for (var i = 0; i < 46; i++) {
+      var c = document.createElement('span'); c.className = 'lg-confetti';
+      c.style.cssText = 'left:' + (Math.random() * 100) + 'vw;color:' + cols[i % cols.length] + ';--dx:' + ((Math.random() - .5) * 200) + 'px;--r:' + (Math.random() * 720) + 'deg;--t:' + (1.6 + Math.random() * 1.6) + 's';
+      document.body.appendChild(c); setTimeout(function (el) { el.remove(); }, 3600, c);
+    }
+  }
+
+  go.addEventListener('click', function () {
+    if (go.disabled) return;
+    go.classList.add('load'); go.disabled = true; $('lgGoTxt').textContent = 'Confirmando…';
+    setTimeout(function () {
+      go.classList.remove('load'); $('lgGoTxt').textContent = 'Entrar no app';
+      $('lgDialogTitle').textContent = 'Tudo certo, ' + nome.value.trim().split(' ')[0] + '!';
+      progress();
+      $('lgDialog').showModal();
+    }, 1200);
+  });
+  $('lgEntrar').addEventListener('click', function () {
+    var dados = {
+      nome: nome.value.trim().replace(/\s+/g, ' '),
+      cpf: fmt(cpf.value.replace(/\D/g, '')),
+      nasc: ano.value + '-' + pad2(mes.value) + '-' + pad2(dia.value)
+    };
+    $('lgDialog').close();
+    confetti();
+    sairDoLogin(dados);
+  });
+
+  /* ---------- início: já entrou antes neste aparelho? ---------- */
+  var salvo = null;
+  try { salvo = JSON.parse(localStorage.getItem(LOGIN_KEY)); } catch (e) { /* ignore */ }
+  if (salvo && salvo.nome && salvo.cpf) {
+    login.hidden = true;
+    document.body.classList.remove('lg-on');
+    carregarApp(null); // dados já estão salvos no perfil do app
+  } else {
+    all();
+  }
+})();
+</script>
+</body>
+</html>

@@ -84,6 +84,12 @@ const P = {
   steth: '<path d="M5 3v6a5 5 0 0 0 10 0V3"/><path d="M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/>',
   waves: '<path d="M4 10c4-4 12-4 16 0M6.5 13.5c3-2.5 8-2.5 11 0M9 17c1.8-1.2 4.2-1.2 6 0"/>',
   xray: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 6v12M8 9h8M7 12h10M8 15h8"/>',
+  prato: '<circle cx="12" cy="13" r="6"/><circle cx="12" cy="13" r="2.5"/><path d="M3 4v5a1.5 1.5 0 0 0 3 0V4M4.5 9v11M20.5 4c-1.5 1-2 3-2 5h2v11"/>',
+  folha: '<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z"/><path d="M5 19 13 11"/>',
+  maca: '<path d="M12 7c-2-1.5-7-1.5-7 4.5S8.5 21 10 21c1 0 1.2-.5 2-.5s1 .5 2 .5c1.5 0 5-3.5 5-9.5S14 5.5 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/>',
+  haltere: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  caminhar: '<circle cx="13" cy="4.5" r="2"/><path d="m9 21 2.5-6 2.5 2.5V21M8 11l3-3.5h3l2.5 3.5H19M11 7.5l-1 6"/>',
+  proibido: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
   drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
   gut: '<path d="M8 3v5a3 3 0 0 0 3 3h2a6 6 0 0 1 6 6 4 4 0 0 1-4 4h-3a7 7 0 0 1-7-7v-1"/>',
   ecg: '<path d="M2 12h4l2-5 4 10 2-5h8"/>',
@@ -322,9 +328,10 @@ function rolarPara(qual) {
 function countUp() {
   document.querySelectorAll('[data-count]').forEach((el) => {
     const alvo = Number(el.dataset.count); const t0 = performance.now(); const dur = 900;
-    const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = money(alvo * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    const fmt = el.dataset.fmt === 'num' ? fmtNum : money; // data-fmt="num": 25,4 em vez de R$
+    const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = fmt(alvo * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
-    setTimeout(() => { el.textContent = money(alvo); }, dur + 100);
+    setTimeout(() => { el.textContent = fmt(alvo); }, dur + 100);
   });
 }
 const go = (h) => { location.hash = h; };
@@ -356,40 +363,53 @@ const nav = (cur) => {
 };
 
 /* ---------------- Telas ---------------- */
+let coracaoVivo = false;   // coração do topo do Início: vermelho e batendo depois do toque
 function scrInicio() {
   const prox = upcoming()[0];
   const np = pendentes().length;
   const nNotif = notificacoes().length;
   const ckSlides = checkupSlides();
   const novos = S.results.filter((r) => r.status === 'disponivel').length;
+  const imc = (S.imcHist || []).slice(-1)[0];
   return `
-  <header class="hdr-home">${hdrFx()}
-    <div class="row" style="align-items:center;gap:8px">
-      <div class="logo-mini">${ic('heart')}</div>
-      <div class="brand grow">Policlínica<br><small>São Francisco de Paula</small></div>
+  <header class="hdr-home ini-hdr">${hdrFx()}
+    <div class="row ini-top">
+      <div class="ini-ola grow">${saudacao()}, ${esc(S.user.nome)}</div>
       <button class="hdr-ico theme-btn" data-act="tema-toggle" aria-label="Alternar modo escuro">${ic(temaAtual() === 'dark' ? 'sun' : 'moon')}</button>
       <button class="hdr-ico" data-act="notifs" aria-label="Notificações">${ic('bell')}${nNotif ? `<span class="bell-dot">${nNotif}</span>` : ''}</button>
       <a href="#/perfil" class="avatar" aria-label="Perfil">${esc(S.user.nome[0])}</a>
     </div>
-    <div class="hello-w">
-      <div class="hello">${saudacao()}, ${esc(S.user.nome)}!</div>
-      <div class="hoje">${hojeLongo()}</div>
-    </div>
+    <h1 class="ini-tit">Início</h1>
+    <p class="ini-sub">Cuide da sua saúde de forma<br>simples e completa.</p>
+    <button class="ini-coracao${coracaoVivo ? ' vivo' : ''}" data-act="coracao" aria-pressed="${coracaoVivo}" aria-label="Coração: toque para ver os batimentos">
+      <span class="cor-onda"></span><span class="cor-onda o2"></span>
+      <svg viewBox="0 0 120 100" aria-hidden="true">
+        <path class="ini-cor-forma" d="M60 92S8 62 8 30C8 14 20 4 34 4c12 0 21 7 26 16C65 11 74 4 86 4c14 0 26 10 26 26 0 32-52 62-52 62z"/>
+        <path class="ini-cor-ecg" d="M14 50h28l6-12 9 26 8-30 7 16h34"/>
+      </svg>
+      <span class="cor-mini" aria-hidden="true">${ic('heart')}</span><span class="cor-mini m2" aria-hidden="true">${ic('heart')}</span>
+      <span class="cor-tum" aria-hidden="true">tum-tum</span>
+    </button>
   </header>
-  <main class="home">
-    ${prox ? `
-    <button class="card next-card tap" data-act="detalhe" data-id="${prox.id}">
-      <div class="next-top"><span>Próximo atendimento${prox.paciente ? ` · <b class="para-txt">${esc(prox.paciente.split(' ')[0])}</b>` : ''}</span><span class="chip-when">${ic('clock')} ${quando(prox.date)}</span></div>
-      <div class="row">
-        <div class="ico-badge beat">${ic(iconFor(prox.nome))}</div>
-        <div class="grow">
-          <div class="big">${esc(prox.nome)}</div>
-          <div class="meta">${ic('cal')} ${fmtDia(prox.date)} &nbsp;${ic('clock')} ${prox.time}</div>
-          <div class="meta">${ic('pin')} ${esc(prox.unidade)}</div>
-        </div>
-        <span class="go">${ic('chevR')}</span>
-      </div>
-    </button>` : `
+  <main class="home ini">
+    <div class="busca">
+      <div class="field busca-f">${ic('search')}<input id="busca" type="search" placeholder="Buscar exame, consulta, especialidade…" autocomplete="off" aria-label="Buscar no app"></div>
+      <div class="busca-res" id="busca-res" role="listbox"></div>
+    </div>
+
+    ${prox ? (() => {
+    const d = parse(prox.date), n = diasAte(prox.date);
+    return `
+    <button class="card next-card ini-prox tap" data-act="detalhe" data-id="${prox.id}">
+      <span class="dia-blk"><small>${SEMANA[d.getDay()]}</small><b>${d.getDate()}</b><small>${MES[d.getMonth()]}</small></span>
+      <span class="grow">
+        <span class="prox-lbl">Próximo atendimento · ${n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`}${prox.paciente ? ` · <b class="para-txt">${esc(prox.paciente.split(' ')[0])}</b>` : ''}</span>
+        <span class="prox-nome">${esc(prox.nome)}</span>
+        <span class="prox-meta">${ic('clock')} ${prox.time} · ${ic('pin')} ${esc(prox.unidade)}</span>
+      </span>
+      <span class="prox-pill ${prox.pago ? 'ok' : ''}">${prox.pago ? 'Ver' : 'Pagar'}</span>
+    </button>`;
+  })() : `
     <div class="card next-card"><div class="row"><div class="ico-badge">${ic('cal')}</div>
       <div class="grow"><b>Nenhum atendimento marcado</b><div class="muted">Que tal agendar sua consulta?</div></div></div>
       <a class="btn block" href="#/agendar?novo">Agendar agora</a></div>`}
@@ -410,16 +430,11 @@ function scrInicio() {
       <a class="tile" href="#/agendar?tipo=exame"><span class="t-ico c2">${ic('flask')}</span>Agendar<br>exame</a>
       <a class="tile" href="#/preparo"><span class="t-ico c3">${ic('doc')}</span>Preparo<br>de exames</a>
       <a class="tile" href="#/resultados"><span class="t-ico c4">${ic('chart')}</span>Resultados${novos ? `<span class="dot-badge">${novos}</span>` : ''}</a>
+      <a class="tile" href="#/agendamentos"><span class="t-ico c5">${ic('calList')}</span>Meus<br>agendamentos${upcoming().length ? `<span class="tile-sub">${upcoming().length} marcado${upcoming().length > 1 ? 's' : ''}</span>` : ''}</a>
+      <a class="tile" href="#/financeiro"><span class="t-ico c6">${ic('card')}</span>Financeiro${np ? `<span class="dot-badge pulse">${np}</span><span class="tile-sub alerta">${np} pendente${np > 1 ? 's' : ''}</span>` : ''}</a>
     </div>
-    <a class="imc-home" href="#/imc">
-      <span class="imc-home-ico">${ic('gauge')}</span>
-      <span class="grow"><b>IMC e gasto calórico</b><br><small>${(() => {
-    const u = (S.imcHist || []).slice(-1)[0];
-    return u ? `Último IMC: <b>${fmtNum(u.imc)}</b> · ${faixaImc(u.imc).nome}` : 'Seu peso ideal e quantas calorias você gasta por dia';
-  })()}</small></span>${ic('chevR')}</a>
-    <a class="list-btn" href="#/agendamentos"><span class="l-ico">${ic('calList')}</span><span class="grow">Meus agendamentos</span>${ic('chevR')}</a>
-    <a class="list-btn" href="#/financeiro"><span class="l-ico">${ic('card')}</span><span class="grow">Financeiro</span>
-      ${np ? `<span class="dot-badge pulse">${np}</span>` : ''}${ic('chevR')}</a>
+
+    ${imcCardHTML(imc)}
 
     <div class="sec-title">Dicas de saúde</div>
     <div class="carousel" id="dicas">
@@ -433,15 +448,62 @@ function scrInicio() {
         <div class="ico-badge">${ic('headset')}</div>
         <div class="grow"><b>Precisa de ajuda?</b><div class="small" style="opacity:.85">Nossa equipe está pronta para atender.</div></div>
       </div>
-      <a class="btn block white" href="#/lia">${ic('spark')} Conversar com a Lia</a>
-      <button class="btn block ghost help-equipe" data-act="ajuda">Falar com a equipe ${ic('chevR')}</button>
+      <button class="btn block white" data-act="ajuda">${ic('headset')} Falar com a equipe</button>
     </div>
   </main>
   <a class="lia-fab" href="#/lia" aria-label="Conversar com a Lia, assistente virtual">
-    ${liaBalao() ? `<span class="lia-balao">Oi! Sou a Lia. Posso ajudar? 💬</span>` : ''}
+    ${liaBalao() ? `<span class="lia-balao">Oi! Sou a Lia. Posso ajudar?</span>` : ''}
     <span class="lia-av">${ic('spark')}</span>
   </a>${nav('inicio')}`;
 }
+/* Cartão "Seu IMC" da tela inicial: último IMC salvo, faixa e régua colorida (15 a 40) */
+function imcCardHTML(u) {
+  const pos = (v) => `${(Math.min(40, Math.max(15, v)) - 15) / 25 * 100}%`;
+  if (!u) {
+    return `<a class="imc-card mini vazio" href="#/imc">
+      <span class="imc-ico">${ic('gauge')}</span>
+      <span class="imc-info"><b>Seu IMC</b><small>Descubra seu peso ideal</small><span class="imc-barra"></span></span>
+      <span class="imc-link">Calcular ${ic('chevR')}</span></a>`;
+  }
+  const f = faixaImc(u.imc);
+  return `<a class="imc-card mini" href="#/imc">
+    <span class="imc-ico">${ic('gauge')}</span>
+    <span class="imc-info"><b>Seu IMC</b><small><i style="background:${f.cor}"></i>${f.nome}</small>
+      <span class="imc-barra"><i style="left:${pos(u.imc)}"></i></span></span>
+    <span class="imc-val" data-count="${u.imc}" data-fmt="num">${fmtNum(u.imc)}</span>${ic('chevR')}</a>`;
+}
+
+/* Busca da tela inicial: telas do app, especialidades, exames e médicos */
+const BUSCA_TELAS = [
+  { t: 'Agendar consulta', h: '#/agendar?tipo=consulta', i: 'cal', k: 'marcar medico especialista' },
+  { t: 'Agendar exame', h: '#/agendar?tipo=exame', i: 'flask', k: 'marcar exame' },
+  { t: 'Meus agendamentos', h: '#/agendamentos', i: 'calList', k: 'remarcar reagendar cancelar marcada' },
+  { t: 'Resultados de exames', h: '#/resultados', i: 'chart', k: 'laudo resultado pdf' },
+  { t: 'Preparo de exames', h: '#/preparo', i: 'doc', k: 'jejum preparo orientacao' },
+  { t: 'Financeiro e pagamentos', h: '#/financeiro', i: 'card', k: 'pix pagar pagamento cartao consulta boleto' },
+  { t: 'IMC e gasto calórico', h: '#/imc', i: 'gauge', k: 'peso altura calorias dieta' },
+  { t: 'Check-up anual', h: '#/checkup', i: 'calCheck', k: 'checkup prevencao exames do ano' },
+  { t: 'Minha família', h: '#/dependentes', i: 'users', k: 'dependentes filhos familia' },
+  { t: 'Lia, assistente virtual', h: '#/lia', i: 'spark', k: 'ajuda duvida chat conversar' },
+  { t: 'Meu perfil', h: '#/perfil', i: 'user', k: 'dados conta sair tema' },
+];
+function buscaItens() {
+  const itens = [...BUSCA_TELAS];
+  Object.keys(CONFIG.consultas).forEach((n) => itens.push({ t: n, s: 'Agendar consulta', h: `#/agendar?tipo=consulta&nome=${encodeURIComponent(n)}`, i: 'steth' }));
+  Object.keys(CONFIG.exames).forEach((n) => itens.push({ t: n, s: 'Agendar exame', h: `#/agendar?tipo=exame&nome=${encodeURIComponent(n)}`, i: 'flask' }));
+  Object.entries(CONFIG.medicos || {}).forEach(([esp, ms]) => ms.forEach((m) => itens.push({ t: m.nome, s: esp, h: `#/agendar?tipo=consulta&nome=${encodeURIComponent(esp)}`, i: 'user' })));
+  return itens;
+}
+function buscaHTML(q) {
+  const termo = semAcento(q.trim());
+  if (!termo) return '';
+  const achados = buscaItens().filter((it) => semAcento(`${it.t} ${it.s || ''} ${it.k || ''}`).includes(termo)).slice(0, 6);
+  if (!achados.length) {
+    return `<a class="busca-it" href="#/lia">${ic('spark')}<span class="grow"><b>Nada encontrado</b><small>Pergunte para a Lia</small></span>${ic('chevR')}</a>`;
+  }
+  return achados.map((it) => `<a class="busca-it" href="${it.h}">${ic(it.i)}<span class="grow"><b>${esc(it.t)}</b>${it.s ? `<small>${esc(it.s)}</small>` : ''}</span>${ic('chevR')}</a>`).join('');
+}
+
 /* balãozinho da Lia: aparece uma vez por sessão na tela inicial */
 function liaBalao() {
   try { if (sessionStorage.getItem('lia-balao')) return false; sessionStorage.setItem('lia-balao', '1'); } catch { return false; }
@@ -888,6 +950,7 @@ function confirmarSheet() {
     <div class="kv"><span>Horário</span><span>${D.time}</span></div>
     <div class="kv"><span>Unidade</span><span>${esc(D.unidade)}</span></div>
     ${D.reagendar ? '' : `<div class="kv"><span>Valor</span><span>${money(valor)}</span></div>`}
+    ${ciAvisoHTML({ time: D.time })}
     <button class="btn block" data-act="salvar-agend">Confirmar</button>
     <button class="btn block ghost" style="margin-top:4px" data-act="fechar">Voltar</button>`);
 }
@@ -897,7 +960,8 @@ function salvarAgendamento() {
     const a = S.appts.find((x) => x.id === D.reagendar);
     Object.assign(a, { date: D.date, time: D.time, unidade: D.unidade, medico });
     save();
-    successSheet('Agendamento remarcado!', `${esc(a.nome)} · ${fmtDiaHora(a)}${medico ? `<br>${esc(medico)}` : ''}`, 'Ver meus agendamentos', '#/agendamentos');
+    successSheet('Agendamento remarcado!', `${esc(a.nome)} · ${fmtDiaHora(a)}${medico ? `<br>${esc(medico)}` : ''}`, 'Ver meus agendamentos', '#/agendamentos',
+      `${ciAvisoHTML(a)}<button class="btn block" data-act="ir" data-to="#/agendamentos">Ver meus agendamentos</button>`);
     D = null; return;
   }
   const valor = (D.tipo === 'consulta' ? CONFIG.consultas : CONFIG.exames)[D.nome] || 0;
@@ -909,7 +973,7 @@ function salvarAgendamento() {
   save(); D = null; stepPrev = 0;
   const detalhe = '#/agendamento/' + id;
   successSheet('Agendamento confirmado!', `${novo.paciente ? `Para <b>${esc(novo.paciente)}</b><br>` : ''}${esc(novo.nome)} · ${fmtDiaHora(novo)}${medico ? `<br>${esc(medico)}` : ''}<br>${esc(novo.unidade)}`, '', detalhe,
-    `<div class="pay-now">
+    `${ciAvisoHTML(novo)}<div class="pay-now">
       <div class="pay-now-txt"><span class="tag bad">Pagamento pendente</span><b>${money(valor)}</b></div>
       <p class="muted">Pague agora pelo app e chegue com tudo resolvido.</p>
       <button class="btn block" data-act="pagar-pos" data-id="${id}">${ic('card')} Pagar agora · ${money(valor)}</button>
@@ -925,6 +989,17 @@ function estadoCheckin(a) {
   if (!ehHoje(a)) return null;
   if (a.checkin) return 'feito';
   return agoraMin() < minutos(a.time) - CONFIG.checkin.abreMinAntes ? 'cedo' : 'ok';
+}
+// aviso de que o check-in é feito pelo próprio app (no agendamento e nos detalhes)
+function ciAvisoHTML(a) {
+  const h = CONFIG.checkin.abreMinAntes / 60;
+  const antes = h >= 1 ? `${fmtNum(h, h % 1 ? 1 : 0)} ${h === 1 ? 'hora' : 'horas'}` : `${CONFIG.checkin.abreMinAntes} minutos`;
+  const abre = a ? ` (a partir das <b>${horaDe(Math.max(0, minutos(a.time) - CONFIG.checkin.abreMinAntes))}</b>)` : ` (abre ${antes} antes do horário)`;
+  return `<div class="ci-aviso">
+    <span class="ci-aviso-ico">${ic('arrive')}</span>
+    <span class="grow"><b>Check-in pelo aplicativo</b>
+      <small>No dia${abre}, ao chegar na clínica toque em <b>“Cheguei na clínica”</b> e receba na hora sua senha e a sala do atendimento.</small></span>
+  </div>`;
 }
 const horaDe = (min) => `${pad(Math.floor(min / 60))}h${pad(min % 60)}`;
 function salaPara(a) {
@@ -1019,6 +1094,7 @@ function apptCard(a, showActions = true) {
         ${a.medico ? `<div class="meta">${ic('user')} ${esc(a.medico)}</div>` : ''}
         <div class="meta">${ic('cal')} ${fmtDiaHora(a)}</div>
         <div class="meta">${ic('pin')} ${esc(a.unidade)}</div>
+        ${!passado && !ehHoje(a) ? `<span class="ci-chip">${ic('arrive')} Check-in pelo app no dia</span>` : ''}
       </div>${ic('chevR')}
     </button>
     ${showActions && estadoCheckin(a) === 'ok' ? `<button class="btn block ci-btn" data-act="checkin" data-id="${a.id}">${ic('arrive')} Cheguei na clínica</button>` : ''}
@@ -1055,7 +1131,8 @@ function scrDetalhe(id) {
         <div class="row"><span class="ci-cta-ico">${ic('arrive')}</span>
           <div class="grow"><b>É hoje! Já chegou na clínica?</b><div class="small muted">Faça o check-in pelo app para receber sua senha e saber a sala.</div></div></div>
         <button class="btn block" data-act="checkin" data-id="${a.id}">${ic('arrive')} Cheguei na clínica</button></div>`
-      : ci === 'cedo' ? `<div class="info">${ic('clock')}<span>O check-in pelo app abre às <b>${horaDe(Math.max(0, minutos(a.time) - CONFIG.checkin.abreMinAntes))}</b>. Quando chegar à clínica, toque em "Cheguei na clínica" para receber sua senha.</span></div>` : '';
+      : ci === 'cedo' ? `<div class="info">${ic('clock')}<span>O check-in pelo app abre às <b>${horaDe(Math.max(0, minutos(a.time) - CONFIG.checkin.abreMinAntes))}</b>. Quando chegar à clínica, toque em "Cheguei na clínica" para receber sua senha.</span></div>`
+        : futuro ? ciAvisoHTML(a) : '';
   return `${header('Detalhes', '#/agendamentos')}
   <main>
     ${ciHTML}
@@ -1239,12 +1316,12 @@ function confirmarPagamento(alvo) {
 
 /* --- IMC --- */
 const IMC_FAIXAS = [
-  { max: 18.5, nome: 'Abaixo do peso', cor: '#3d9be0', cls: 'f0', dica: 'Procure orientação médica para avaliar sua alimentação e possíveis causas.' },
-  { max: 25, nome: 'Peso normal', cor: '#2fb35a', cls: 'f1', dica: 'Parabéns! Mantenha uma alimentação equilibrada e atividade física regular.' },
-  { max: 30, nome: 'Sobrepeso', cor: '#e9b021', cls: 'f2', dica: 'Pequenas mudanças na alimentação e caminhadas diárias já ajudam bastante.' },
-  { max: 35, nome: 'Obesidade grau I', cor: '#f08a3c', cls: 'f3', dica: 'Recomendamos uma avaliação médica para um acompanhamento adequado.' },
-  { max: 40, nome: 'Obesidade grau II', cor: '#e5533d', cls: 'f4', dica: 'É importante buscar acompanhamento médico para cuidar da sua saúde.' },
-  { max: Infinity, nome: 'Obesidade grau III', cor: '#c62f2f', cls: 'f5', dica: 'Procure acompanhamento médico. Nossa equipe pode ajudar você.' },
+  { max: 18.5, nome: 'Abaixo do peso', cor: '#3d9be0', cls: 'f0', frase: 'Você está abaixo do peso', dica: 'Procure orientação médica para avaliar sua alimentação e possíveis causas.' },
+  { max: 25, nome: 'Peso normal', cor: '#2fb35a', cls: 'f1', frase: 'Seu peso está adequado', dica: 'Parabéns! Mantenha uma alimentação equilibrada e atividade física regular.' },
+  { max: 30, nome: 'Sobrepeso', cor: '#e9b021', cls: 'f2', frase: 'Você está acima do peso', dica: 'Pequenas mudanças na alimentação e caminhadas diárias já ajudam bastante.' },
+  { max: 35, nome: 'Obesidade grau I', cor: '#f08a3c', cls: 'f3', frase: 'Você está com obesidade (grau I)', dica: 'Recomendamos uma avaliação médica para um acompanhamento adequado.' },
+  { max: 40, nome: 'Obesidade grau II', cor: '#e5533d', cls: 'f4', frase: 'Você está com obesidade (grau II)', dica: 'É importante buscar acompanhamento médico para cuidar da sua saúde.' },
+  { max: Infinity, nome: 'Obesidade grau III', cor: '#c62f2f', cls: 'f5', frase: 'Você está com obesidade (grau III)', dica: 'Procure acompanhamento médico. Nossa equipe pode ajudar você.' },
 ];
 const calcImc = (peso, altCm) => peso / ((altCm / 100) ** 2);
 const faixaImc = (v) => IMC_FAIXAS.find((f) => v < f.max);
@@ -1254,6 +1331,91 @@ const imcFrac = (v) => Math.min(1, Math.max(0, (v - 15) / 25));
 function arco(a, b, r = 80) {
   const pt = (f) => { const t = Math.PI * (1 - f); return `${(100 + r * Math.cos(t)).toFixed(2)} ${(100 - r * Math.sin(t)).toFixed(2)}`; };
   return `M ${pt(a)} A ${r} ${r} 0 0 1 ${pt(b)}`;
+}
+// --- resultado do IMC: bonecos, régua, peso saudável, altura e dicas por faixa ---
+const IMC_BONECOS = [[0.78, 'Abaixo'], [1, 'Normal'], [1.3, 'Sobrepeso'], [1.6, 'Obesidade I'], [1.9, 'Obesidade II+']];
+const imcGrupo = (f) => Math.min(4, IMC_FAIXAS.indexOf(f));     // grau II e III dividem o último boneco/dicas
+function bonecoSvg(k) {
+  const tw = 20 * k, tx = 30 - tw / 2, aw = 6 + (k - 1) * 3, lw = 8 + (k - 1) * 6, gap = 2 + (k - 1) * 4;
+  return `<svg viewBox="0 0 60 120" aria-hidden="true"><circle cx="30" cy="13" r="9"/>
+    <rect x="${tx}" y="25" width="${tw}" height="44" rx="${Math.min(tw / 2, 11)}"/>
+    <rect x="${tx - aw - 1}" y="27" width="${aw}" height="36" rx="${aw / 2}"/><rect x="${tx + tw + 1}" y="27" width="${aw}" height="36" rx="${aw / 2}"/>
+    <rect x="${30 - gap / 2 - lw}" y="64" width="${lw}" height="50" rx="${lw / 2}"/><rect x="${30 + gap / 2}" y="64" width="${lw}" height="50" rx="${lw / 2}"/></svg>`;
+}
+// altura média de adultos no Brasil (IBGE): homens ≈ 1,73 m · mulheres ≈ 1,61 m
+function alturaInfo(cm, sexo) {
+  const m = sexo === 'M' ? 173 : 161, d = cm - m;
+  const grupo = sexo === 'M' ? 'dos homens adultos brasileiros' : 'das mulheres adultas brasileiras';
+  const med = (m / 100).toFixed(2).replace('.', ',');
+  if (d > 7) return { cls: 'alta', t: 'Pessoa alta', txt: `Acima da média ${grupo} (≈ ${med} m).` };
+  if (d < -7) return { cls: 'baixa', t: 'Pessoa de baixa estatura', txt: `Abaixo da média ${grupo} (≈ ${med} m).` };
+  return { cls: 'normal', t: 'Altura normal', txt: `Na média ${grupo} (≈ ${med} m).` };
+}
+// hábitos saudáveis por faixa (orientações gerais — sem dietas ou remédios)
+const IMC_DICAS = [
+  { t: 'Dicas para ganhar peso com saúde', med: 'Perda de peso sem motivo pode ter uma causa. Um médico ou nutricionista pode ajudar.', esp: 'Clínica Médica', itens: [
+    ['prato', 'Faça de 5 a 6 refeições por dia', 'Não pule o café da manhã nem os lanches.'],
+    ['folha', 'Escolha alimentos nutritivos', 'Feijão, ovos, carnes, leite, castanhas e abacate.'],
+    ['maca', 'Frutas nos lanches', 'Banana, manga e abacate dão energia de forma saudável.'],
+    ['drop', 'Beba água ao longo do dia', 'Evite muito líquido logo antes das refeições.'],
+    ['haltere', 'Faça exercícios de força', 'Ajudam a ganhar massa muscular, não só gordura.'],
+    ['moon', 'Durma de 7 a 9 horas', 'O descanso ajuda o corpo a se recuperar.']] },
+  { t: 'Continue assim! Dicas para manter', itens: [
+    ['folha', 'Prefira comida de verdade', 'Arroz, feijão, legumes e verduras todos os dias.'],
+    ['maca', 'Frutas todos os dias', 'Pelo menos 3 porções ao longo do dia.'],
+    ['drop', 'Beba água', 'Tenha sempre uma garrafinha por perto.'],
+    ['caminhar', 'Movimente-se', 'Pelo menos 150 minutos de atividade física por semana.'],
+    ['moon', 'Durma bem', 'De 7 a 9 horas por noite.'],
+    ['steth', 'Faça check-up de rotina', 'Consultas e exames periódicos.']] },
+  { t: 'Pequenas mudanças para chegar ao peso saudável', med: 'Se quiser um plano feito para você, um médico ou nutricionista pode ajudar.', esp: 'Clínica Médica', itens: [
+    ['folha', 'Metade do prato com legumes', 'Legumes e verduras dão saciedade com poucas calorias.'],
+    ['maca', 'Troque doces por frutas', 'Fruta no lugar de bolacha, doce e salgadinho.'],
+    ['drop', 'Água no lugar de refrigerante', 'Evite também sucos de caixinha e bebidas açucaradas.'],
+    ['caminhar', 'Caminhe 30 minutos por dia', 'Pode dividir em 3 caminhadas de 10 minutos.'],
+    ['prato', 'Coma devagar', 'Mastigue bem, sem telas na hora de comer, e evite repetir o prato.'],
+    ['moon', 'Durma de 7 a 9 horas', 'Dormir pouco aumenta a fome no dia seguinte.']] },
+  { t: 'Seu plano para cuidar do peso', med: 'Recomendamos uma consulta com o Clínico Geral para criar seu plano.', esp: 'Clínica Médica', itens: [
+    ['steth', 'Comece com uma consulta', 'O médico avalia sua saúde e indica o melhor caminho para você.'],
+    ['folha', 'Monte um prato equilibrado', 'Metade legumes, um quarto arroz/feijão e um quarto de proteína.'],
+    ['proibido', 'Corte os ultraprocessados', 'Refrigerante, embutidos, salgadinhos e congelados prontos.'],
+    ['caminhar', 'Mexa-se todos os dias', 'Comece com 15 minutos de caminhada e aumente aos poucos.'],
+    ['drop', 'Beba água', 'Tenha sempre uma garrafinha por perto ao longo do dia.'],
+    ['proibido', 'Nada de remédio por conta própria', 'Evite dietas da moda e remédios para emagrecer sem receita.']] },
+  { t: 'Sua saúde merece atenção agora', med: 'Agende uma avaliação: o médico vai indicar o tratamento adequado.', esp: 'Endocrinologia', itens: [
+    ['steth', 'Agende uma consulta logo', 'Neste nível, o acompanhamento médico é o passo mais importante.'],
+    ['heart', 'Confira pressão e glicemia', 'O excesso de peso aumenta o risco de pressão alta e diabetes.'],
+    ['users', 'Tenha uma equipe com você', 'Médico e nutricionista juntos tornam o tratamento mais seguro.'],
+    ['waves', 'Movimento leve e seguro', 'Caminhada curta ou hidroginástica, com liberação do médico.'],
+    ['folha', 'Comida de verdade', 'Legumes, frutas, arroz e feijão; deixe de lado os ultraprocessados.'],
+    ['proibido', 'Nada de remédio por conta própria', 'Tratamentos para emagrecer só com indicação e acompanhamento médico.']] },
+];
+function imcDicasHTML(g) {
+  const d = IMC_DICAS[g], n = d.itens.length;
+  return `<div class="ir-dicas-top"><b class="ir-dicas-t">${d.t}</b><span class="ir-count">Dica <b id="ir-i">1</b> de ${n}</span></div>
+    <div class="ir-track" id="ir-track">${d.itens.map(([e, t, p]) => `<div class="ir-slide"><span class="ir-emo">${ic(e)}</span><div><b>${t}</b><p>${p}</p></div></div>`).join('')}</div>
+    <div class="ir-nav"><button type="button" class="ir-seta" data-dir="-1" aria-label="Dica anterior">${ic('chevL')}</button>
+      <span class="ir-dots">${d.itens.map((_, i) => `<i class="${i ? '' : 'on'}" data-i="${i}"></i>`).join('')}</span>
+      <button type="button" class="ir-seta" data-dir="1" aria-label="Próxima dica">${ic('chevR')}</button></div>
+    ${d.med ? `<div class="ir-med">${ic('info')}<span>${d.med}</span>
+      <a class="ir-btn" href="#/agendar?tipo=consulta&nome=${encodeURIComponent(d.esp)}">Agendar</a></div>` : ''}`;
+}
+function ligarDicasImc() {
+  const tr = document.getElementById('ir-track'); if (!tr) return;
+  const box = tr.parentElement, n = tr.children.length;
+  const passo = () => tr.children[0].offsetWidth + 10;
+  const atual = () => Math.max(0, Math.min(n - 1, Math.round(tr.scrollLeft / passo())));
+  const marcar = () => {
+    const i = atual();
+    box.querySelectorAll('.ir-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+    document.getElementById('ir-i').textContent = i + 1;
+    box.querySelector('[data-dir="-1"]').disabled = i === 0;
+    box.querySelector('[data-dir="1"]').disabled = i === n - 1;
+  };
+  const ir = (i) => tr.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * passo(), behavior: 'smooth' });
+  tr.addEventListener('scroll', marcar, { passive: true });
+  box.querySelectorAll('.ir-seta').forEach((b) => { b.onclick = () => ir(atual() + Number(b.dataset.dir)); });
+  box.querySelectorAll('.ir-dots i').forEach((d) => { d.onclick = () => ir(Number(d.dataset.i)); });
+  marcar();
 }
 const horaImc = (h) => { const d = new Date(h.em); return `${pad(d.getHours())}h${pad(d.getMinutes())}`; };
 function scrImc() {
@@ -1265,15 +1427,16 @@ function scrImc() {
   return `${header('IMC e gasto calórico')}
   <main>
     ${abasSaude()}
-    <div class="card imc-gauge-card">
-      <svg class="gauge" viewBox="0 0 200 118">
-        ${IMC_FAIXAS.slice(0, 5).map((f, i) => `<path d="${arco(imcFrac(lim[i]) + 0.006, imcFrac(i === 4 ? 40 : lim[i + 1]) - 0.006)}" stroke="${f.cor}" class="g-seg"/>`).join('')}
-        <g class="needle" id="imc-needle" style="transform:rotate(-90deg)">
-          <path d="M100 100 L96 98 L100 30 L104 98 Z"/><circle cx="100" cy="100" r="8"/><circle cx="100" cy="100" r="3" class="hub"/>
-        </g>
-      </svg>
-      <div class="imc-val" id="imc-val">--</div>
-      <div class="imc-cat" id="imc-cat">&nbsp;</div>
+    <div class="card ir" id="imc-res">
+      <div class="ir-top">
+        <div class="ir-num"><small>Seu IMC</small><b id="imc-val">--</b></div>
+        <div class="ir-msg"><b id="imc-frase">&nbsp;</b><span>Classificação: <span id="imc-cat">—</span></span></div>
+      </div>
+      <div class="ir-bonecos">${IMC_BONECOS.map(([k, nome], i) => `<div class="ib" data-i="${i}"><em>Você</em>${bonecoSvg(k)}<span>${nome}</span></div>`).join('')}</div>
+      <div class="ir-regua"><i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i><i class="g5"></i>
+        <span class="ir-mark" id="imc-mark"><em id="imc-mark-v"></em></span></div>
+      <div class="ir-escala"><span>Abaixo</span><span>Normal</span><span>Acima</span><span>Obesidade</span></div>
+      <p class="ir-ideal">Para a sua altura, o peso considerado saudável fica entre <b id="imc-ideal">--</b>.</p>
     </div>
 
     <div class="card">
@@ -1295,18 +1458,17 @@ function scrImc() {
         </div>
       </div>
       <input id="imc-alt-r" class="range" type="range" min="120" max="220" step="1" value="${alt}">
+      <div class="label" style="margin-top:18px">Sexo <small class="muted">(para comparar a altura)</small></div>
+      <div class="seg">
+        <button class="${kcalDados().sexo === 'F' ? 'on' : ''}" data-act="kcal-sexo" data-s="F">Feminino</button>
+        <button class="${kcalDados().sexo === 'M' ? 'on' : ''}" data-act="kcal-sexo" data-s="M">Masculino</button>
+      </div>
+      <div class="ir-alt" id="imc-alt-res"><span class="ir-alt-ic">${ic('user')}</span><span><b id="imc-alt-t"></b><small id="imc-alt-txt"></small></span></div>
     </div>
 
-    <div class="card imc-info">
-      <div class="row"><span class="l-ico">${ic('info')}</span><div class="grow">
-        <div class="muted">Peso ideal para sua altura</div><b id="imc-ideal">--</b></div></div>
-      <p id="imc-dica" class="imc-dica"></p>
-      <div class="imc-legend">${IMC_FAIXAS.map((f, i) => `<div class="lg" data-i="${i}"><i style="background:${f.cor}"></i><span>${f.nome}</span>
-        <small>${i === 0 ? 'menor que 18,5' : i === 5 ? '40 ou mais' : `${fmtNum(lim[i])} a ${fmtNum(f.max - 0.1)}`}</small></div>`).join('')}</div>
-    </div>
+    <div class="card ir ir-dicas" id="imc-dicas"></div>
 
     <button class="btn block" data-act="imc-salvar">${ic('check')} Salvar medição</button>
-    <a class="btn block light" id="imc-agendar" href="#/agendar?tipo=consulta&nome=${encodeURIComponent('Clínica Médica')}">${ic('steth')} Agendar avaliação</a>
 
     <div class="sec-title">Minhas medições ${hist.length ? `<button class="pill-btn" style="margin-left:auto" data-act="imc-limpar">${ic('trash')} Limpar</button>` : ''}</div>
     ${hist.length ? `<div class="card">
@@ -1331,25 +1493,35 @@ function scrImc() {
     <div class="info">${ic('info')}<span>O IMC é um indicador geral e não substitui a avaliação médica. Não se aplica a crianças, gestantes, idosos e atletas da mesma forma.</span></div>
   </main>${nav('')}`;
 }
+let imcGrupoAtual = -1;
 function atualizarImc(animar) {
+  const res = document.getElementById('imc-res'); if (!res) return;
   const peso = S.imcPeso || 70, alt = S.imcAlt || 165;
-  const v = calcImc(peso, alt); const f = faixaImc(v);
-  const needle = document.getElementById('imc-needle');
-  if (!needle) return;
-  const ang = -90 + imcFrac(v) * 180;
-  const set = () => { needle.style.transform = `rotate(${ang}deg)`; };
-  if (animar) requestAnimationFrame(() => requestAnimationFrame(set)); else set();
-  const val = document.getElementById('imc-val');
-  val.textContent = fmtNum(v); val.style.color = f.cor;
-  const cat = document.getElementById('imc-cat');
-  if (cat.textContent !== f.nome) { cat.textContent = f.nome; cat.style.background = f.cor; cat.classList.remove('pop'); void cat.offsetWidth; cat.classList.add('pop'); }
+  const v = calcImc(peso, alt), f = faixaImc(v), g = imcGrupo(f);
+  const mudou = res.dataset.f !== f.cls;
+  res.className = 'card ir ' + f.cls; res.dataset.f = f.cls;
+  document.getElementById('imc-val').textContent = fmtNum(v);
+  document.getElementById('imc-frase').textContent = f.frase;
+  document.getElementById('imc-cat').textContent = f.nome;
+  res.querySelectorAll('.ib').forEach((b) => {
+    const on = Number(b.dataset.i) === g;
+    if (on && !b.classList.contains('on')) { b.classList.remove('on'); void b.offsetWidth; }
+    b.classList.toggle('on', on);
+  });
+  const mark = document.getElementById('imc-mark');
+  const pos = Math.max(0, Math.min(100, ((v - 15) / 25) * 100));
+  if (animar) { mark.style.left = '0%'; requestAnimationFrame(() => requestAnimationFrame(() => { mark.style.left = pos + '%'; })); } else mark.style.left = pos + '%';
+  document.getElementById('imc-mark-v').textContent = fmtNum(v);
   const h2 = (alt / 100) ** 2;
-  document.getElementById('imc-ideal').textContent = `${fmtNum(18.5 * h2)} kg a ${fmtNum(24.9 * h2)} kg`;
-  document.getElementById('imc-dica').textContent = f.dica;
-  document.querySelectorAll('.imc-legend .lg').forEach((el) => el.classList.toggle('on', IMC_FAIXAS[el.dataset.i] === f));
-  const ag = document.getElementById('imc-agendar');
-  ag.style.display = f.cls === 'f1' ? 'none' : '';
-  ag.href = `#/agendar?tipo=consulta&nome=${encodeURIComponent(v >= 30 ? 'Endocrinologia' : 'Clínica Médica')}`;
+  document.getElementById('imc-ideal').textContent = `${fmtNum(18.5 * h2)} kg e ${fmtNum(24.9 * h2)} kg`;
+  const ai = alturaInfo(alt, kcalDados().sexo);
+  document.getElementById('imc-alt-res').className = 'ir-alt ' + ai.cls;
+  document.getElementById('imc-alt-t').textContent = `Altura ${(alt / 100).toFixed(2).replace('.', ',')} m · ${ai.t}`;
+  document.getElementById('imc-alt-txt').textContent = ai.txt;
+  const dc = document.getElementById('imc-dicas');
+  dc.className = 'card ir ir-dicas ' + f.cls;
+  if (g !== imcGrupoAtual || !dc.firstChild) { imcGrupoAtual = g; dc.innerHTML = imcDicasHTML(g); ligarDicasImc(); }
+  if (mudou && !animar) { res.classList.remove('troca'); void res.offsetWidth; res.classList.add('troca'); }
 }
 /* --- Gasto calórico diário (Mifflin-St Jeor × nível de atividade) --- */
 let imcAba = 'imc';
@@ -1773,7 +1945,7 @@ function liaBasica(pergunta) {
   }
   if (tem('pag', 'pix', 'pendente', 'debito', 'boleto', 'cartao consulta', 'financeiro')) {
     const p = pendentes();
-    if (!p.length) return `Está tudo em dia, ${nome}! Nenhum pagamento pendente. 😊\n[[Abrir financeiro|financeiro]]`;
+    if (!p.length) return `Está tudo em dia, ${nome}! Nenhum pagamento pendente.\n[[Abrir financeiro|financeiro]]`;
     return `Você tem **${p.length} pagamento${p.length > 1 ? 's' : ''} pendente${p.length > 1 ? 's' : ''}**, total de **${money(p.reduce((s, a) => s + a.valor, 0))}**:\n${p.map((a) => `- ${a.nome} (${fmtDia(a.date)}): ${money(a.valor)}`).join('\n')}\nDá para pagar por Pix ou cartão no app.\n[[Pagar agora|financeiro]]`;
   }
   if (tem('preco', 'valor', 'quanto custa', 'quanto e')) {
@@ -1794,9 +1966,9 @@ function liaBasica(pergunta) {
   if (tem('imc', 'peso', 'obesid', 'emagre')) return 'Na calculadora de IMC você vê sua faixa de peso e o peso ideal para sua altura, e pode salvar suas medições.\n[[Calcular meu IMC|imc]]';
   if (tem('endereco', 'onde fica', 'horario de funcionamento', 'telefone', 'whatsapp', 'atendente', 'falar com alguem', 'humano'))
     return `Nossa equipe pode te atender pelo WhatsApp ou telefone. A unidade é **${CONFIG.unidades.join(', ')}**.\n[[Falar com a equipe|equipe]]`;
-  if (tem('obrigad', 'valeu')) return `Por nada, ${nome}! Se precisar, é só chamar. 💚`;
+  if (tem('obrigad', 'valeu')) return `Por nada, ${nome}! Se precisar, é só chamar.`;
   if (tem('oi', 'ola', 'bom dia', 'boa tarde', 'boa noite', 'tudo bem')) return `${saudacao()}, ${nome}! Posso ajudar com agendamentos, preparo de exames, resultados e pagamentos. O que você precisa?`;
-  return 'Ainda não sei responder isso por aqui. 😅 Posso ajudar com **agendamentos**, **preparo de exames**, **resultados** e **pagamentos**, ou você pode falar com nossa equipe.\n[[Falar com a equipe|equipe]]';
+  return 'Ainda não sei responder isso por aqui. Posso ajudar com **agendamentos**, **preparo de exames**, **resultados** e **pagamentos**, ou você pode falar com nossa equipe.\n[[Falar com a equipe|equipe]]';
 }
 
 function scrLia() {
@@ -1814,7 +1986,7 @@ function scrLia() {
       <div class="lia-av lg">${ic('spark')}</div>
       <b>Lia</b><small>Assistente virtual da Policlínica</small>
     </div>
-    <div class="msg lia">${liaHTML(`Olá, ${S.user.nome}! 👋 Eu sou a **Lia**, assistente virtual da Policlínica. Posso te ajudar com agendamentos, preparo de exames, resultados e pagamentos. Como posso ajudar?`)}</div>
+    <div class="msg lia">${liaHTML(`Olá, ${S.user.nome}! Eu sou a **Lia**, assistente virtual da Policlínica. Posso te ajudar com agendamentos, preparo de exames, resultados e pagamentos. Como posso ajudar?`)}</div>
     ${msgs.length ? '' : `<div class="lia-sug" id="lia-sug">${LIA_SUGESTOES.map((s) => `<button class="chip" data-act="lia-sug" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
     ${msgs.map((m) => `<div class="msg ${m.role === 'user' ? 'eu' : 'lia'}">${m.role === 'user' ? `<p>${esc(m.text).replace(/\n/g, '<br>')}</p>` : liaHTML(m.text)}</div>`).join('')}
   </main>
@@ -1967,6 +2139,15 @@ function setupCarousel() {
   }, 4000);
 }
 function bindInputs() {
+  const busca = document.getElementById('busca');
+  if (busca) {
+    const res = document.getElementById('busca-res');
+    busca.addEventListener('input', () => { res.innerHTML = buscaHTML(busca.value); });
+    busca.addEventListener('keydown', (e) => { // Enter abre o primeiro resultado
+      if (e.key !== 'Enter') return;
+      const a = res.querySelector('a'); if (a) { e.preventDefault(); location.hash = a.getAttribute('href'); }
+    });
+  }
   const q = document.getElementById('q');
   if (q) q.addEventListener('input', () => { D.q = q.value; document.getElementById('sug').innerHTML = suggestHTML(); });
   const un = document.getElementById('un');
@@ -1979,7 +2160,7 @@ function bindInputs() {
     n.addEventListener('input', () => { const v = Number(n.value.replace(',', '.')); if (v) setImc(k, v, 'n'); });
     n.addEventListener('change', () => setImc(k, Number(n.value.replace(',', '.')) || (k === 'peso' ? S.imcPeso : S.imcAlt)));
   });
-  if (document.getElementById('imc-needle')) atualizarImc(true);
+  if (document.getElementById('imc-res')) { imcGrupoAtual = -1; atualizarImc(true); }
   const ki = document.getElementById('kcal-idade');
   if (ki) {
     ki.addEventListener('input', () => { const v = Number(ki.value); if (v >= 10) setIdadeKcal(v); });
@@ -2043,7 +2224,7 @@ document.addEventListener('click', async (e) => {
     }
     case 'saude-aba': if (imcAba !== el.dataset.a) { imcAba = el.dataset.a; render(); window.scrollTo(0, 0); } break;
     case 'kcal-sexo': kcalDados().sexo = el.dataset.s; save();
-      document.querySelectorAll('[data-act="kcal-sexo"]').forEach((b) => b.classList.toggle('on', b === el)); atualizarKcal(); break;
+      document.querySelectorAll('[data-act="kcal-sexo"]').forEach((b) => b.classList.toggle('on', b === el)); atualizarKcal(); atualizarImc(); break;
     case 'kcal-atv': kcalDados().atv = Number(el.dataset.f); save();
       document.querySelectorAll('.atv').forEach((b) => b.classList.toggle('on', b === el)); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); atualizarKcal(); break;
     case 'kcal-idade': setIdadeKcal(kcalDados().idade + Number(el.dataset.v)); break;
@@ -2090,6 +2271,11 @@ document.addEventListener('click', async (e) => {
       break;
     case 'lia-limpar-ok': S.lia = []; save(); closeSheet(); render(); toast('Conversa apagada.', 'trash'); break;
     case 'tema': mudarTema(el.dataset.t, e); break;
+    case 'coracao':
+      coracaoVivo = !coracaoVivo;
+      el.classList.toggle('vivo', coracaoVivo); el.setAttribute('aria-pressed', coracaoVivo);
+      if (coracaoVivo && navigator.vibrate) navigator.vibrate([40, 120, 40]);
+      break;
     case 'tema-toggle': mudarTema(temaAtual() === 'dark' ? 'claro' : 'escuro', e); break;
     case 'ir': closeSheet(); if (location.hash !== el.dataset.to) go(el.dataset.to); else render(); break;
     case 'dica': {
@@ -2374,12 +2560,44 @@ document.addEventListener('pointerdown', (e) => {
   el.appendChild(w); setTimeout(() => w.remove(), 600);
 });
 
-/* Tela de abertura */
-const splash = document.getElementById('splash');
-if (splash) {
-  let visto = false; try { visto = sessionStorage.getItem('splash'); sessionStorage.setItem('splash', '1'); } catch { /* ignore */ }
-  if (visto) splash.remove();
-  else setTimeout(() => { splash.classList.add('hide'); setTimeout(() => splash.remove(), 500); }, 1300);
+/* Abertura: o vídeo toca toda vez que o app abre (só pula logo depois do login/cadastro, que já mostrou) */
+// agora = true: começa a contar já (ex.: voltou para o app). Dentro da casca Android, ao abrir,
+// espera a casca terminar de carregar (ela chama reiniciarAbertura) para o vídeo aparecer desde o início.
+function mostrarAbertura(agora) {
+  let el = document.getElementById('splash');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'splash'; el.className = 'splash-video'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<video id="splashVideo" src="abertura.mp4" muted playsinline preload="auto"></video>';
+    document.body.appendChild(el);
+  }
+  const video = el.querySelector('video');
+  let fim = false;
+  const terminar = () => {
+    if (fim) return; fim = true;
+    el.classList.add('hide');
+    setTimeout(() => { video.pause(); el.remove(); }, 500);
+  };
+  let tm;
+  const agendar = (ms) => { clearTimeout(tm); tm = setTimeout(terminar, ms); };
+  const naCasca = !!window.ReactNativeWebView && !agora;
+  agendar(naCasca ? 9000 : 6000);              // segurança: nunca trava a tela
+  if (!naCasca) video.addEventListener('playing', () => agendar(2200), { once: true });
+  window.reiniciarAbertura = () => {           // a casca terminou de carregar: toca do começo
+    if (fim) return;
+    try { video.currentTime = 0; } catch { /* ignore */ }
+    const q = video.play(); if (q && q.catch) q.catch(() => {});
+    agendar(2400);
+  };
+  video.addEventListener('error', terminar);   // se o vídeo não carregar, entra direto
+  el.addEventListener('click', terminar);      // tocar na tela pula a abertura
+  try { video.currentTime = 0; } catch { /* ignore */ }
+  const p = video.play(); if (p && p.catch) p.catch(() => {});
+}
+window.mostrarAbertura = mostrarAbertura;      // a casca Android chama ao voltar para o app depois de um tempo
+{
+  let pular = false;
+  try { pular = sessionStorage.getItem('psfp-pula-abertura') === '1'; sessionStorage.removeItem('psfp-pula-abertura'); } catch { /* ignore */ }
+  if (pular) document.getElementById('splash')?.remove(); else mostrarAbertura();
 }
 
 render();

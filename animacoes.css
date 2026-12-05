@@ -257,3 +257,7 @@ body.tem-mais .mais-btn { opacity: 1; pointer-events: auto; transform: translate
 :root[data-theme="dark"] .mais-fade { background: linear-gradient(to bottom, rgba(12,21,16,0), var(--bg) 92%); }
 :root[data-theme="dark"] .mais-btn { box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 1px var(--line); }
 @media (prefers-reduced-motion: reduce) { .mais-btn svg.i { animation: none; } }
+
+/* abertura em vídeo (mesmo vídeo da tela de entrada) */
+#splash.splash-video { background: #ebebeb; gap: 0; }
+#splash.splash-video video { width: 100%; height: 100%; object-fit: contain; }

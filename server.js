@@ -10,10 +10,10 @@ const PORT = process.env.PORT || 5173;
 const ROOT = __dirname;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json',
 };
 // Só estes arquivos podem ser baixados pelo navegador (nunca .env, server.js, node_modules...)
-const PUBLICOS = new Set(['index.html', 'celular.html','app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png']);
+const PUBLICOS = new Set(['index.html', 'app.html', 'entrar.js', 'abertura.mp4', 'cadastro-feito.mp4', 'personagem.png', 'app-login.html', 'celular.html','app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'favicon.png']);
 const publico = (rel) => PUBLICOS.has(rel) || (/^[\w-]+\.css$/.test(rel));
 
 /* ------------------------- Lia (Claude) ------------------------- */

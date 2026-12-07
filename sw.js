@@ -1,6 +1,6 @@
 // Service worker: permite abrir o app sem internet.
-const CACHE = 'psfp-v17';
-const FILES = ['./', 'index.html', 'styles.css', 'animacoes.css', 'tema.css', 'imc.css', 'agendar.css', 'lia.css', 'dependentes.css', 'checkin.css', 'checkup.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'psfp-v19';
+const FILES = ['./', 'index.html', 'index-sem-login.html', 'styles.css', 'animacoes.css', 'tema.css', 'imc.css', 'agendar.css', 'lia.css', 'dependentes.css', 'checkin.css', 'checkup.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

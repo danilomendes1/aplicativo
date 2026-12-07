@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Policlínica São Francisco de Paula</title>
+  <meta name="description" content="Agendamentos, preparo de exames, resultados e pagamentos da Policlínica São Francisco de Paula.">
+  <meta name="theme-color" content="#0b5d2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Policlínica">
+  <script>
+    // aplica o tema antes de desenhar a página (evita "piscar" claro → escuro)
+    try {
+      var t = (JSON.parse(localStorage.getItem('psfp-app-v1')) || {}).tema || 'auto';
+      if (t === 'escuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="animacoes.css">
+  <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="imc.css">
+  <link rel="stylesheet" href="agendar.css">
+  <link rel="stylesheet" href="lia.css">
+  <link rel="stylesheet" href="dependentes.css">
+  <link rel="stylesheet" href="checkin.css">
+  <link rel="stylesheet" href="checkup.css">
+</head>
+<body>
+  <div id="splash">
+    <div class="splash-logo"><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.5 12H8l1.5-3 3 6 1.5-3h4.5"/></svg></div>
+    <div class="splash-name">Policlínica<br><b>São Francisco de Paula</b></div>
+    <div class="splash-bar"><span></span></div>
+  </div>
+  <div id="app"></div>
+  <script src="app.js"></script>
+</body>
+</html>

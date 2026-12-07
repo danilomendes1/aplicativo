@@ -13,7 +13,7 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 };
 // Só estes arquivos podem ser baixados pelo navegador (nunca .env, server.js, node_modules...)
-const PUBLICOS = new Set(['index.html', 'celular.html','app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png']);
+const PUBLICOS = new Set(['index.html', 'index-sem-login.html', 'celular.html','app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png']);
 const publico = (rel) => PUBLICOS.has(rel) || (/^[\w-]+\.css$/.test(rel));
 
 /* ------------------------- Lia (Claude) ------------------------- */

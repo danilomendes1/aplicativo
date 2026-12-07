@@ -1,5 +1,11 @@
 # App Policlínica São Francisco de Paula
 
+> **Esta pasta (app.policlinica)** junta o app do paciente (pasta `aplicativo`) com a tela de login da Policlínica.
+> - `index.html` — abre primeiro a **tela de login** (nome, nascimento e CPF + carteirinha) e depois carrega o app completo,
+>   com o visual da tela de login (fonte Plus Jakarta Sans e paleta verde).
+> - `index-sem-login.html` — o app original, sem a tela de login.
+> - Depois de entrar, o app abre direto nas próximas vezes. Em **Perfil → Sair e limpar dados deste aparelho** volta para o login.
+
 App para celular (PWA): abre no navegador e pode ser instalado na tela inicial como um aplicativo.
 
 ## Testar
